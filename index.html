@@ -310,23 +310,6 @@
     .ohlc-label { color: var(--text-muted); font-size: 11px; }
     .ohlc-val { font-weight: 700; font-size: 13px; margin-top: 2px; }
 
-    .builder-box {
-      background: var(--bg-panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .builder-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-      align-items: end;
-    }
-
     .field-group {
       display: flex;
       flex-direction: column;
@@ -536,7 +519,7 @@
 
     .xq-sub-switch {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       border: 1px solid #38bdf8;
       border-radius: 6px;
       overflow: hidden;
@@ -653,6 +636,39 @@
       cursor: pointer;
     }
     .xq-outline-btn:hover { background: rgba(56, 189, 248, 0.12); }
+
+    .global-detect-box {
+      background: var(--bg-panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .global-param-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+    .global-badge-big {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .global-badge-super {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+    }
 
     .xq-editor-panel {
       background: #07090c;
@@ -825,7 +841,8 @@
     body.theme-light .xq-side-tab,
     body.theme-light .xq-cond-tile,
     body.theme-light .xq-editor-panel,
-    body.theme-light .xq-outline-btn {
+    body.theme-light .xq-outline-btn,
+    body.theme-light .global-detect-box {
       background: #f8fafc;
     }
 
@@ -1089,6 +1106,7 @@
           <div class="xq-sub-switch">
             <button type="button" class="xq-sub-btn" id="xqSubNotifyBtn">通知</button>
             <button type="button" class="xq-sub-btn active" id="xqSubCondBtn">條件</button>
+            <button type="button" class="xq-sub-btn" id="xqSubGlobalBtn">全域偵測</button>
           </div>
 
           <div id="xqCondListPane">
@@ -1105,6 +1123,64 @@
               <button class="btn" style="padding:3px 8px; font-size:11px;" id="xqClearNotifyBtn">清除通知</button>
             </div>
             <div id="xqNotifyFeedList"></div>
+          </div>
+
+          <div id="xqGlobalPane" class="hidden">
+            <div class="global-detect-box">
+              <div class="card-title" style="margin-bottom:0;">
+                <span>全域偵測 · 大單 / 特大單偵測（移動平均倍數法）</span>
+                <button type="button" class="btn primary" style="padding:4px 10px; font-size:12px;" id="globalBigOrderToggleBtn">偵測：開</button>
+              </div>
+
+              <div class="global-param-grid">
+                <div class="field-group">
+                  <span class="field-label">基準均線天數（N 日）</span>
+                  <select id="globalLookbackDays" class="mono">
+                    <option value="5">近 5 日平均每筆</option>
+                    <option value="20">近 20 日平均每筆</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <span class="field-label">大單倍數（建議 3～5 倍）</span>
+                  <input type="number" step="0.5" min="1.5" max="20" id="globalBigMult" class="mono" value="4" />
+                </div>
+                <div class="field-group">
+                  <span class="field-label">特大單倍數（建議 8～10 倍以上）</span>
+                  <input type="number" step="0.5" min="3" max="50" id="globalSuperMult" class="mono" value="8" />
+                </div>
+                <div class="field-group">
+                  <span class="field-label">同檔防刷冷卻（秒）</span>
+                  <input type="number" step="5" min="5" max="600" id="globalCooldownSec" class="mono" value="30" />
+                </div>
+              </div>
+
+              <div class="diag-box mono" id="globalBigOrderSpec">
+                計算方式：移動平均倍數法 · 先取過去 N 日每筆成交額／張數均值，單筆達大單倍數列為【大單】，達特大單倍數列為【特大單】，觸發後進入冷卻避免無限循環。
+              </div>
+
+              <div class="card-title" style="margin-top:2px; margin-bottom:0;">
+                <span>全域大單 / 特大單觸發清單</span>
+                <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" id="globalClearHitsBtn">清除紀錄</button>
+              </div>
+
+              <div class="table-wrap" style="max-height:220px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>時間</th>
+                      <th>股票</th>
+                      <th>級別</th>
+                      <th>單筆量(張)</th>
+                      <th>基準均量</th>
+                      <th>倍數</th>
+                    </tr>
+                  </thead>
+                  <tbody id="globalBigOrderHitsBody">
+                    <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">尚無大單 / 特大單觸發紀錄（掃描自選股與監控標的中）</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
 
           <div class="xq-bottom-actions">
@@ -1195,7 +1271,7 @@
 
           <div id="alertsSubPanel" class="hidden">
             <div class="card-title">
-              <span>已觸發價格 / 買單 / 賣單通知</span>
+              <span>已觸發價格 / 買單 / 賣單 / 大單通知</span>
               <button class="btn" style="padding:3px 8px; font-size:11px;" id="clearAlertsBtn">清除紀錄</button>
             </div>
             <div class="table-wrap">
@@ -1443,7 +1519,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "tw_real_monitor_state_v4";
+      const STORAGE_KEY = "tw_real_monitor_state_v5";
       const DEFAULT_WATCHLIST = ["6285", "2330", "2454", "2317", "2603"];
 
       const CATEGORY_OPTIONS = {
@@ -1514,7 +1590,15 @@
         themeMode: "dark",
         liveBannerEnabled: true,
         customRules: [],
-        alertLogs: []
+        alertLogs: [],
+        globalBigOrder: {
+          enabled: true,
+          lookbackDays: 5,
+          bigMult: 4,
+          superMult: 8,
+          cooldownSec: 30,
+          hits: []
+        }
       };
 
       const stockRuntime = {};
@@ -1549,7 +1633,7 @@
             klinesByTf: {},
             dailyHistory: [],
             branchRowsByDays: {},
-            ruleCooldowns: {}
+            bigOrderLastHitAt: {}
           };
         }
         return stockRuntime[clean];
@@ -1557,7 +1641,7 @@
 
       function loadSavedState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("tw_real_monitor_state_v3");
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("tw_real_monitor_state_v4");
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.watchlist) && parsed.watchlist.length) {
@@ -1603,6 +1687,17 @@
           if (Array.isArray(parsed.alertLogs)) {
             state.alertLogs = parsed.alertLogs.slice(0, 100);
           }
+          if (parsed.globalBigOrder && typeof parsed.globalBigOrder === "object") {
+            const g = parsed.globalBigOrder;
+            state.globalBigOrder = {
+              enabled: typeof g.enabled === "boolean" ? g.enabled : true,
+              lookbackDays: [5, 20].includes(Number(g.lookbackDays)) ? Number(g.lookbackDays) : 5,
+              bigMult: Number.isFinite(Number(g.bigMult)) && Number(g.bigMult) > 0 ? Number(g.bigMult) : 4,
+              superMult: Number.isFinite(Number(g.superMult)) && Number(g.superMult) > 0 ? Number(g.superMult) : 8,
+              cooldownSec: Number.isFinite(Number(g.cooldownSec)) && Number(g.cooldownSec) >= 5 ? Number(g.cooldownSec) : 30,
+              hits: Array.isArray(g.hits) ? g.hits.slice(0, 80) : []
+            };
+          }
         } catch (e) {}
       }
 
@@ -1621,7 +1716,11 @@
             themeMode: state.themeMode,
             liveBannerEnabled: state.liveBannerEnabled,
             customRules: state.customRules.slice(0, 50),
-            alertLogs: state.alertLogs.slice(0, 100)
+            alertLogs: state.alertLogs.slice(0, 100),
+            globalBigOrder: {
+              ...state.globalBigOrder,
+              hits: (state.globalBigOrder.hits || []).slice(0, 80)
+            }
           }));
         } catch (e) {}
       }
@@ -1857,7 +1956,7 @@
         return Number.isFinite(n) ? n : null;
       }
 
-      function recordAlertLog(sym, name, typeLabel, detail) {
+      function recordAlertLog(sym, name, typeLabel, detail, silentAlert = false) {
         const entry = {
           time: nowTimeStr(),
           symbol: sym,
@@ -1868,11 +1967,115 @@
         state.alertLogs.unshift(entry);
         if (state.alertLogs.length > 100) state.alertLogs.length = 100;
         saveState();
-        showToast(`${sym} ${name} · ${typeLabel}`, detail);
-        playAlertTone();
-        triggerAlertVibration();
+        if (!silentAlert) {
+          showToast(`${sym} ${name} · ${typeLabel}`, detail);
+          playAlertTone();
+          triggerAlertVibration();
+        }
         renderAlertLogs();
         updateLiveMonitorBanner();
+      }
+
+      function computeBaselinePerTradeLots(rt, lookbackDays) {
+        const hist = Array.isArray(rt.dailyHistory) && rt.dailyHistory.length
+          ? rt.dailyHistory.slice(-lookbackDays)
+          : (Array.isArray(rt.klines) && rt.klines.length ? rt.klines.slice(-lookbackDays) : []);
+
+        if (hist.length > 0) {
+          const validVols = hist.map((r) => Math.max(0, Number(r.lots) || 0)).filter((v) => v > 0);
+          if (validVols.length > 0) {
+            const avgDailyLots = validVols.reduce((a, b) => a + b, 0) / validVols.length;
+            const estPerTradeLots = Math.max(1, avgDailyLots / 240);
+            return {
+              avgPerTradeLots: estPerTradeLots,
+              avgDailyLots,
+              sampleDays: validVols.length,
+              basisText: `近${validVols.length}日均量${fmtInt(avgDailyLots)}張`
+            };
+          }
+        }
+
+        const recentTrades = (rt.trades || []).slice(0, 30).map((t) => Number(t.lots) || 0).filter((v) => v > 0);
+        if (recentTrades.length >= 3) {
+          const avgTrade = recentTrades.reduce((a, b) => a + b, 0) / recentTrades.length;
+          return {
+            avgPerTradeLots: Math.max(1, avgTrade),
+            avgDailyLots: null,
+            sampleDays: 0,
+            basisText: `近${recentTrades.length}筆均量`
+          };
+        }
+
+        const totLots = Number(rt.volumeLots) || 0;
+        if (totLots > 0) {
+          return {
+            avgPerTradeLots: Math.max(1, totLots / 240),
+            avgDailyLots: totLots,
+            sampleDays: 0,
+            basisText: `今日總量${fmtInt(totLots)}張推估`
+          };
+        }
+
+        return null;
+      }
+
+      function evaluateGlobalBigOrder(rt, deltaLots, side, incoming) {
+        const cfg = state.globalBigOrder;
+        if (!cfg || !cfg.enabled) return "";
+        if (!deltaLots || deltaLots <= 0) return "";
+
+        const baseInfo = computeBaselinePerTradeLots(rt, cfg.lookbackDays || 5);
+        if (!baseInfo || !baseInfo.avgPerTradeLots || baseInfo.avgPerTradeLots <= 0) return "";
+
+        const mult = deltaLots / baseInfo.avgPerTradeLots;
+        const bigMult = Math.max(1, Number(cfg.bigMult) || 4);
+        const superMult = Math.max(bigMult + 0.5, Number(cfg.superMult) || 8);
+
+        let tier = "";
+        if (mult >= superMult) {
+          tier = "特大單";
+        } else if (mult >= bigMult) {
+          tier = "大單";
+        } else {
+          return "";
+        }
+
+        rt.bigOrderLastHitAt = rt.bigOrderLastHitAt || {};
+        const cooldownMs = Math.max(5, Number(cfg.cooldownSec) || 30) * 1000;
+        const cooldownKey = `${rt.symbol}_${tier}`;
+        const nowMs = Date.now();
+        const lastMs = rt.bigOrderLastHitAt[cooldownKey] || 0;
+        if (nowMs - lastMs < cooldownMs) {
+          return "";
+        }
+        rt.bigOrderLastHitAt[cooldownKey] = nowMs;
+
+        const priceRef = incoming.price !== null ? incoming.price : rt.price;
+        const estAmtWan = priceRef !== null ? ((deltaLots * 1000 * priceRef) / 10000) : null;
+        const hitRecord = {
+          time: nowTimeStr(),
+          symbol: rt.symbol,
+          name: rt.name,
+          tier,
+          lots: deltaLots,
+          baseLots: baseInfo.avgPerTradeLots,
+          mult,
+          side,
+          price: priceRef,
+          estAmtWan,
+          basisText: baseInfo.basisText
+        };
+
+        cfg.hits = cfg.hits || [];
+        cfg.hits.unshift(hitRecord);
+        if (cfg.hits.length > 80) cfg.hits.length = 80;
+        saveState();
+
+        const amtStr = estAmtWan !== null ? ` · 約${fmtNum(estAmtWan, 1)}萬` : "";
+        const detail = `單筆${deltaLots}張（${side}）達均量 ${mult.toFixed(1)} 倍（基準 ${fmtNum(baseInfo.avgPerTradeLots, 1)} 張/筆 · ${baseInfo.basisText}）${amtStr}`;
+        recordAlertLog(rt.symbol, rt.name, `全域${tier}`, detail);
+        renderGlobalBigOrderView();
+        return tier;
       }
 
       const XQ_CONDITION_TEMPLATES = [
@@ -2147,7 +2350,9 @@
           side = incoming.price > prevPrice ? "外盤(買)" : incoming.price < prevPrice ? "內盤(賣)" : "中性";
         }
 
-        const alertTag = matchCustomRules(rt, incoming, deltaLots, side);
+        const ruleBadge = matchCustomRules(rt, incoming, deltaLots, side);
+        const bigOrderTier = evaluateGlobalBigOrder(rt, deltaLots, side, incoming);
+        const alertTag = [bigOrderTier, ruleBadge].filter(Boolean).join(" · ");
 
         if (deltaLots > 0 || (prevVol === null && incoming.price !== null)) {
           rt.trades.unshift({
@@ -2198,6 +2403,13 @@
 
           for (const sym of targets) {
             const rt = ensureRuntime(sym);
+            if (!rt.dailyHistory.length) {
+              fetchCnyesHistoryRows(sym, "D", false).then((dRows) => {
+                if (dRows && dRows.length && !rt.dailyHistory.length) {
+                  rt.dailyHistory = mergeTodayRealtimeCandle(dRows, rt, false);
+                }
+              }).catch(() => {});
+            }
             if (batchMap[sym] && batchMap[sym].price !== null) {
               evaluateRulesAndTrades(rt, batchMap[sym]);
               gotAny = true;
@@ -3197,6 +3409,55 @@
         fullBody.innerHTML = buildRows(120);
       }
 
+      function renderGlobalBigOrderView() {
+        const cfg = state.globalBigOrder || {};
+        const tglBtn = document.getElementById("globalBigOrderToggleBtn");
+        const daysSel = document.getElementById("globalLookbackDays");
+        const bigInp = document.getElementById("globalBigMult");
+        const superInp = document.getElementById("globalSuperMult");
+        const cdInp = document.getElementById("globalCooldownSec");
+        const specBox = document.getElementById("globalBigOrderSpec");
+        const hitsBody = document.getElementById("globalBigOrderHitsBody");
+
+        if (tglBtn) {
+          tglBtn.textContent = `偵測：${cfg.enabled ? "開" : "關"}`;
+          tglBtn.classList.toggle("primary", !!cfg.enabled);
+        }
+        if (daysSel) daysSel.value = String(cfg.lookbackDays || 5);
+        if (bigInp && document.activeElement !== bigInp) bigInp.value = String(cfg.bigMult ?? 4);
+        if (superInp && document.activeElement !== superInp) superInp.value = String(cfg.superMult ?? 8);
+        if (cdInp && document.activeElement !== cdInp) cdInp.value = String(cfg.cooldownSec ?? 30);
+
+        if (specBox) {
+          specBox.textContent =
+            `移動平均倍數法（近 ${cfg.lookbackDays || 5} 日基準）：單筆 ≥ ${cfg.bigMult || 4} 倍為【大單】，≥ ${cfg.superMult || 8} 倍為【特大單】；同檔同級冷卻 ${cfg.cooldownSec || 30} 秒防刷。`;
+        }
+
+        if (hitsBody) {
+          const hits = cfg.hits || [];
+          if (!hits.length) {
+            hitsBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">尚無大單 / 特大單觸發紀錄（掃描自選股與監控標的中）</td></tr>`;
+          } else {
+            hitsBody.innerHTML = hits
+              .slice(0, 40)
+              .map((h) => {
+                const badgeCls = h.tier === "特大單" ? "global-badge-super" : "global-badge-big";
+                return `
+                  <tr class="alert-row">
+                    <td class="mono">${escapeHtml(h.time)}</td>
+                    <td class="mono" style="font-weight:700;">${escapeHtml(h.symbol)} ${escapeHtml(h.name)}</td>
+                    <td><span class="${badgeCls}">${escapeHtml(h.tier)}</span></td>
+                    <td class="mono up" style="font-weight:700;">${fmtInt(h.lots)}</td>
+                    <td class="mono">${fmtNum(h.baseLots, 1)}</td>
+                    <td class="mono" style="font-weight:700; color:#fbbf24;">${fmtNum(h.mult, 1)}x</td>
+                  </tr>
+                `;
+              })
+              .join("");
+          }
+        }
+      }
+
       function renderXqNotifyFeed() {
         const box = document.getElementById("xqNotifyFeedList");
         if (!box) return;
@@ -3472,11 +3733,14 @@
         const activeRules = state.customRules.filter((r) => r.enabled).length;
         const latestLog = state.alertLogs[0];
         const pollText = state.pollEnabled ? "實時輪詢中(1s)" : "輪詢已暫停";
+        const bigOrderText = state.globalBigOrder?.enabled
+          ? `全域大單(${state.globalBigOrder.lookbackDays}日 ${state.globalBigOrder.bigMult}x/${state.globalBigOrder.superMult}x)`
+          : "全域大單關";
         const latestText = latestLog
           ? `最新觸發 ${latestLog.time} ${latestLog.symbol} ${latestLog.type}`
           : "尚無觸發通知";
 
-        const statusLine = `實時監控：${pollText} · 啟用條件 ${activeRules} 項 · ${latestText}`;
+        const statusLine = `實時監控：${pollText} · 啟用條件 ${activeRules} 項 · ${bigOrderText} · ${latestText}`;
 
         if (banner) {
           banner.classList.toggle("hidden", !state.liveBannerEnabled);
@@ -3486,6 +3750,7 @@
           sumBox.textContent = [
             `監控狀態：${pollText}`,
             `啟用條件數：${activeRules} / ${state.customRules.length}`,
+            `全域大單偵測：${bigOrderText}`,
             `提示音效：${state.soundEnabled ? "開" : "關"}（${state.customAudioName || "內建提示音"}）`,
             `震動回饋：${state.vibrateEnabled ? "開" : "關"}（${state.vibratePattern}）`,
             `底色模式：${state.themeMode}`,
@@ -3530,6 +3795,7 @@
           loadKlines(state.currentSymbol);
         } else if (tabName === "monitor") {
           renderCustomRules();
+          renderGlobalBigOrderView();
         } else if (tabName === "settings") {
           syncSettingsControls();
         }
@@ -3556,6 +3822,27 @@
       function syncTopButtons() {
         document.getElementById("soundBtn").textContent = `音效：${state.soundEnabled ? "開" : "關"}`;
         document.getElementById("pollBtn").textContent = `每秒抓價：${state.pollEnabled ? "開" : "關"}`;
+      }
+
+      function setMonitorSubPane(pane) {
+        const condBtn = document.getElementById("xqSubCondBtn");
+        const notifyBtn = document.getElementById("xqSubNotifyBtn");
+        const globalBtn = document.getElementById("xqSubGlobalBtn");
+
+        const condPane = document.getElementById("xqCondListPane");
+        const notifyPane = document.getElementById("xqNotifyPane");
+        const globalPane = document.getElementById("xqGlobalPane");
+
+        condBtn.classList.toggle("active", pane === "cond");
+        notifyBtn.classList.toggle("active", pane === "notify");
+        globalBtn.classList.toggle("active", pane === "global");
+
+        condPane.classList.toggle("hidden", pane !== "cond");
+        notifyPane.classList.toggle("hidden", pane !== "notify");
+        globalPane.classList.toggle("hidden", pane !== "global");
+
+        if (pane === "notify") renderXqNotifyFeed();
+        if (pane === "global") renderGlobalBigOrderView();
       }
 
       function bindEvents() {
@@ -3587,24 +3874,66 @@
         document.getElementById("footKline").addEventListener("click", () => switchMainTab("kline"));
         document.getElementById("footAddAlert").addEventListener("click", () => {
           switchMainTab("monitor");
+          setMonitorSubPane("cond");
           openXqEditor(null);
         });
 
         document.getElementById("jumpTradesBtn").addEventListener("click", () => switchMainTab("trades"));
 
-        document.getElementById("xqSubCondBtn").addEventListener("click", () => {
-          document.getElementById("xqSubCondBtn").classList.add("active");
-          document.getElementById("xqSubNotifyBtn").classList.remove("active");
-          document.getElementById("xqCondListPane").classList.remove("hidden");
-          document.getElementById("xqNotifyPane").classList.add("hidden");
+        document.getElementById("xqSubCondBtn").addEventListener("click", () => setMonitorSubPane("cond"));
+        document.getElementById("xqSubNotifyBtn").addEventListener("click", () => setMonitorSubPane("notify"));
+        document.getElementById("xqSubGlobalBtn").addEventListener("click", () => setMonitorSubPane("global"));
+
+        document.getElementById("globalBigOrderToggleBtn").addEventListener("click", () => {
+          state.globalBigOrder.enabled = !state.globalBigOrder.enabled;
+          saveState();
+          renderGlobalBigOrderView();
+          updateLiveMonitorBanner();
         });
 
-        document.getElementById("xqSubNotifyBtn").addEventListener("click", () => {
-          document.getElementById("xqSubNotifyBtn").classList.add("active");
-          document.getElementById("xqSubCondBtn").classList.remove("active");
-          document.getElementById("xqNotifyPane").classList.remove("hidden");
-          document.getElementById("xqCondListPane").classList.add("hidden");
-          renderXqNotifyFeed();
+        document.getElementById("globalLookbackDays").addEventListener("change", (e) => {
+          const v = Number(e.target.value);
+          state.globalBigOrder.lookbackDays = [5, 20].includes(v) ? v : 5;
+          saveState();
+          renderGlobalBigOrderView();
+        });
+
+        document.getElementById("globalBigMult").addEventListener("change", (e) => {
+          const v = Number(e.target.value);
+          if (Number.isFinite(v) && v >= 1) {
+            state.globalBigOrder.bigMult = v;
+            if (state.globalBigOrder.superMult <= v) {
+              state.globalBigOrder.superMult = v * 2;
+            }
+            saveState();
+            renderGlobalBigOrderView();
+            updateLiveMonitorBanner();
+          }
+        });
+
+        document.getElementById("globalSuperMult").addEventListener("change", (e) => {
+          const v = Number(e.target.value);
+          if (Number.isFinite(v) && v > 1) {
+            state.globalBigOrder.superMult = v;
+            saveState();
+            renderGlobalBigOrderView();
+            updateLiveMonitorBanner();
+          }
+        });
+
+        document.getElementById("globalCooldownSec").addEventListener("change", (e) => {
+          const v = Number(e.target.value);
+          if (Number.isFinite(v) && v >= 5) {
+            state.globalBigOrder.cooldownSec = Math.round(v);
+            saveState();
+            renderGlobalBigOrderView();
+          }
+        });
+
+        document.getElementById("globalClearHitsBtn").addEventListener("click", () => {
+          state.globalBigOrder.hits = [];
+          saveState();
+          renderGlobalBigOrderView();
         });
 
         document.getElementById("xqClearNotifyBtn").addEventListener("click", () => {
@@ -3614,10 +3943,12 @@
         });
 
         document.getElementById("xqCloudMonitorBtn").addEventListener("click", () => {
-          showToast("個股即時監控運作中", "僅針對設定之個股代號比對，觸發一次後自動暫停防重複");
+          switchMainTab("monitor");
+          setMonitorSubPane("global");
         });
 
         document.getElementById("xqOpenAddCondBtn").addEventListener("click", () => {
+          setMonitorSubPane("cond");
           openXqEditor(null);
         });
 
@@ -3876,6 +4207,7 @@
       renderWatchlist();
       renderActiveStock();
       renderCustomRules();
+      renderGlobalBigOrderView();
       renderAlertLogs();
 
       pollCycle();
