@@ -843,6 +843,172 @@
       padding: 14px;
     }
 
+  
+    /* 淺色底色主題（白底高對比） */
+    body.theme-light {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-panel-2: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --up: #dc2626;
+      --up-soft: rgba(220, 38, 38, 0.12);
+      --down: #16a34a;
+      --down-soft: rgba(22, 163, 74, 0.12);
+      --flat: #1e293b;
+      --accent: #0284c7;
+      --accent-2: #d97706;
+    }
+
+    body.theme-light .top-bar,
+    body.theme-light .bottom-bar,
+    body.theme-light .main-tabs {
+      background: #ffffff;
+    }
+
+    body.theme-light .quote-header {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    body.theme-light .main-tab.active {
+      color: #0284c7;
+      background: rgba(2, 132, 199, 0.08);
+    }
+
+    body.theme-light th {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    body.theme-light canvas {
+      background: #ffffff !important;
+    }
+
+    body.theme-light .xq-sub-switch,
+    body.theme-light .xq-sub-btn,
+    body.theme-light .xq-side-tab,
+    body.theme-light .xq-cond-tile,
+    body.theme-light .xq-editor-panel,
+    body.theme-light .xq-outline-btn {
+      background: #f8fafc;
+    }
+
+    body.theme-light .xq-sub-btn.active,
+    body.theme-light .xq-side-tab.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    body.theme-light .xq-rule-card {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    body.theme-light .xq-rule-edit-btn {
+      background: #e2e8f0;
+      color: #0284c7;
+    }
+
+    body.theme-light .xq-rule-body {
+      color: #0f172a;
+    }
+
+    body.theme-light .xq-param-modal {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    body.theme-light .toast {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    body.theme-light .toast-title {
+      color: #b45309;
+    }
+
+    /* 獨立「設置」頁面樣式 */
+    .settings-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px;
+      background: var(--bg-panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      flex-wrap: wrap;
+    }
+
+    .settings-label-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .settings-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .settings-desc {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .theme-seg {
+      display: inline-grid;
+      grid-template-columns: repeat(3, auto);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-app);
+    }
+
+    .theme-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .theme-seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .banner-live-bar {
+      font-size: 11px;
+      padding: 4px 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border-bottom: 1px solid var(--border);
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    body.theme-light .banner-live-bar {
+      background: rgba(2, 132, 199, 0.07);
+    }
+
   </style>
 </head>
 <body>
@@ -873,6 +1039,7 @@
       </div>
 
       <div class="watchlist-bar" id="watchlistBar"></div>
+      <div class="banner-live-bar mono" id="liveMonitorBanner">實時監控：初始化中...</div>
     </header>
 
     <!-- 個股核心報價標頭 -->
@@ -902,6 +1069,7 @@
       <div class="main-tab" data-tab="kline">K線</div>
       <div class="main-tab" data-tab="chips">籌碼/法人</div>
       <div class="main-tab" data-tab="profile">基本資料</div>
+      <div class="main-tab" data-tab="settings">設置</div>
     </nav>
 
     <main class="content-area">
@@ -1176,6 +1344,92 @@
           <div class="diag-box mono" id="diagBox">尚未發起請求</div>
         </div>
       </section>
+
+      <!-- 分頁 7：設置（獨立頁面：鈴聲、震動、底色模式、橫幅實時監控狀態） -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>外觀底色設定</span>
+            <span class="mono" id="effectiveThemeLabel" style="font-size:11px; color:var(--accent);">目前：黑底</span>
+          </div>
+          <div class="settings-row">
+            <div class="settings-label-wrap">
+              <div class="settings-title">畫面底色模式</div>
+              <div class="settings-desc">支援黑底、白底，或跟隨系統底色自動切換</div>
+            </div>
+            <div class="theme-seg" id="themeModeGroup">
+              <button type="button" class="theme-seg-btn active" data-theme="dark">黑底</button>
+              <button type="button" class="theme-seg-btn" data-theme="light">白底</button>
+              <button type="button" class="theme-seg-btn" data-theme="system">跟隨系統</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:10px;">
+          <div class="card-title">
+            <span>警示鈴聲與震動</span>
+            <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" id="testAlertFeedbackBtn">測試鈴聲/震動</button>
+          </div>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="settings-label-wrap">
+                <div class="settings-title">提示音效開關</div>
+                <div class="settings-desc">條件觸發時播放提示音</div>
+              </div>
+              <button type="button" class="btn" id="setSoundToggleBtn">音效：開</button>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-label-wrap">
+                <div class="settings-title">自訂鈴聲款式</div>
+                <div class="settings-desc">選擇提示音旋律與音調</div>
+              </div>
+              <select id="ringtoneSelect" style="width:auto; min-width:150px;">
+                <option value="chime">清脆雙音（預設）</option>
+                <option value="alarm">急促警示音</option>
+                <option value="bell">低沉提示鐘</option>
+                <option value="pulse">電子脈衝音</option>
+              </select>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-label-wrap">
+                <div class="settings-title">裝置震動回饋</div>
+                <div class="settings-desc">支援震動的手機或瀏覽器觸發時震動提醒</div>
+              </div>
+              <button type="button" class="btn" id="setVibrateToggleBtn">震動：開</button>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-label-wrap">
+                <div class="settings-title">震動節奏</div>
+                <div class="settings-desc">選擇單次短震、雙震或連續提示震動</div>
+              </div>
+              <select id="vibratePatternSelect" style="width:auto; min-width:150px;">
+                <option value="short">短震一下（220ms）</option>
+                <option value="double">雙震提醒（160-90-160ms）</option>
+                <option value="triple">三連震警示（120-80-120-80-180ms）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:10px;">
+          <div class="card-title">
+            <span>橫幅通知與實時監控狀態</span>
+          </div>
+          <div class="settings-row">
+            <div class="settings-label-wrap">
+              <div class="settings-title">頂部橫幅實時監控狀態列</div>
+              <div class="settings-desc">在頂部顯示即時監控運作狀態、啟用條件數與最近觸發摘要</div>
+            </div>
+            <button type="button" class="btn" id="setBannerToggleBtn">橫幅狀態：開</button>
+          </div>
+          <div class="diag-box mono" id="settingsMonitorSummary" style="margin-top:8px;">
+            監控狀態載入中...
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="bottom-bar">
@@ -1253,6 +1507,11 @@
         watchlist: [...DEFAULT_WATCHLIST],
         pollEnabled: true,
         soundEnabled: true,
+        vibrateEnabled: true,
+        ringtone: "chime",
+        vibratePattern: "short",
+        themeMode: "dark",
+        liveBannerEnabled: true,
         customRules: [],
         alertLogs: []
       };
@@ -1300,6 +1559,21 @@
           if (typeof parsed.soundEnabled === "boolean") {
             state.soundEnabled = parsed.soundEnabled;
           }
+          if (typeof parsed.vibrateEnabled === "boolean") {
+            state.vibrateEnabled = parsed.vibrateEnabled;
+          }
+          if (typeof parsed.ringtone === "string" && parsed.ringtone) {
+            state.ringtone = parsed.ringtone;
+          }
+          if (typeof parsed.vibratePattern === "string" && parsed.vibratePattern) {
+            state.vibratePattern = parsed.vibratePattern;
+          }
+          if (["dark", "light", "system"].includes(parsed.themeMode)) {
+            state.themeMode = parsed.themeMode;
+          }
+          if (typeof parsed.liveBannerEnabled === "boolean") {
+            state.liveBannerEnabled = parsed.liveBannerEnabled;
+          }
           if (Array.isArray(parsed.customRules)) {
             state.customRules = parsed.customRules.slice(0, 50);
           }
@@ -1317,6 +1591,11 @@
             watchlist: state.watchlist,
             currentSymbol: state.currentSymbol,
             soundEnabled: state.soundEnabled,
+            vibrateEnabled: state.vibrateEnabled,
+            ringtone: state.ringtone,
+            vibratePattern: state.vibratePattern,
+            themeMode: state.themeMode,
+            liveBannerEnabled: state.liveBannerEnabled,
             customRules: state.customRules.slice(0, 50),
             alertLogs: state.alertLogs.slice(0, 100)
           }));
@@ -1331,23 +1610,63 @@
         return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
       }
 
-      function playAlertTone() {
-        if (!state.soundEnabled) return;
+      function playAlertTone(forceSound = false) {
+        if (!forceSound && !state.soundEnabled) return;
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
           const ctx = new AudioCtx();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(880, ctx.currentTime);
-          gain.gain.setValueAtTime(0.08, ctx.currentTime);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.18);
+          const now = ctx.currentTime;
+          const tone = state.ringtone || "chime";
+
+          const beep = (freq, startOffset, dur, type = "triangle", vol = 0.08) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now + startOffset);
+            gain.gain.setValueAtTime(vol, now + startOffset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + startOffset);
+            osc.stop(now + startOffset + dur);
+          };
+
+          if (tone === "alarm") {
+            beep(1046.5, 0, 0.12, "sawtooth", 0.07);
+            beep(1046.5, 0.16, 0.12, "sawtooth", 0.07);
+            beep(1318.5, 0.32, 0.16, "sawtooth", 0.07);
+          } else if (tone === "bell") {
+            beep(523.25, 0, 0.38, "sine", 0.11);
+            beep(783.99, 0.04, 0.32, "sine", 0.05);
+          } else if (tone === "pulse") {
+            beep(660, 0, 0.09, "square", 0.05);
+            beep(990, 0.12, 0.09, "square", 0.05);
+            beep(1320, 0.24, 0.12, "square", 0.05);
+          } else {
+            beep(880, 0, 0.14, "triangle", 0.08);
+            beep(1174.66, 0.15, 0.18, "triangle", 0.08);
+          }
         } catch (e) {
           // 忽略音效限制
+        }
+      }
+
+      function triggerAlertVibration(forceVibrate = false) {
+        if (!forceVibrate && !state.vibrateEnabled) return;
+        try {
+          if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+            const pat = state.vibratePattern || "short";
+            if (pat === "double") {
+              navigator.vibrate([160, 90, 160]);
+            } else if (pat === "triple") {
+              navigator.vibrate([120, 80, 120, 80, 180]);
+            } else {
+              navigator.vibrate(220);
+            }
+          }
+        } catch (e) {
+          // 忽略震動限制
         }
       }
 
@@ -1514,7 +1833,9 @@
         saveState();
         showToast(`${sym} ${name} · ${typeLabel}`, detail);
         playAlertTone();
+        triggerAlertVibration();
         renderAlertLogs();
+        updateLiveMonitorBanner();
       }
 
       const XQ_CONDITION_TEMPLATES = [
@@ -1872,7 +2193,7 @@
       async function loadKlines(symbol) {
         const rt = ensureRuntime(symbol);
         const kStatus = document.getElementById("klineStatus");
-        kStatus.textContent = "抓取歷史日K中...";
+        kStatus.textContent = "載入歷史日K中...";
 
         try {
           const suffixes = [".TW", ".TWO"];
@@ -1916,13 +2237,29 @@
             }
           }
 
-          if (!parsedCandles.length) {
-            kStatus.textContent = "目前無法取得外部日K";
+          if (parsedCandles.length) {
+            rt.klines = parsedCandles;
+            rt.klineSource = "歷史日K";
+            kStatus.textContent = `共 ${parsedCandles.length} 交易日`;
+          } else if (rt.price !== null || rt.prevClose !== null) {
+            const baseP = rt.price !== null ? rt.price : rt.prevClose;
+            const prevP = rt.prevClose !== null ? rt.prevClose : baseP;
+            const dStr = nowTimeStr().slice(0, 5);
+            rt.klines = [{
+              date: `最近收盤(${dStr})`,
+              open: rt.open !== null ? rt.open : prevP,
+              high: rt.high !== null ? rt.high : Math.max(baseP, prevP),
+              low: rt.low !== null ? rt.low : Math.min(baseP, prevP),
+              close: baseP,
+              lots: rt.volumeLots || 0
+            }];
+            rt.klineSource = "收盤歷史快照";
+            kStatus.textContent = "顯示最近收盤歷史資料";
+          } else {
+            kStatus.textContent = "目前無法取得歷史日K";
             return;
           }
 
-          rt.klines = parsedCandles;
-          kStatus.textContent = `共 ${parsedCandles.length} 交易日`;
           if (state.currentSymbol === symbol) {
             renderKlineView(rt);
           }
@@ -2002,6 +2339,7 @@
         if (rt.klines.length) {
           renderKlineView(rt);
         }
+        updateLiveMonitorBanner();
       }
 
       function renderIntradayChart(rt) {
@@ -2014,13 +2352,23 @@
         ctx.fillStyle = "#0b1017";
         ctx.fillRect(0, 0, w, h);
 
-        const pts = rt.samples;
+        let pts = rt.samples;
         if (!pts || pts.length < 2) {
-          ctx.fillStyle = "#64748b";
-          ctx.font = "14px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("等待每秒真實報價取樣累積走勢...", w / 2, h / 2);
-          return;
+          const fallbackPts = [];
+          if (rt.prevClose !== null) fallbackPts.push({ time: "昨收", price: rt.prevClose });
+          if (rt.open !== null) fallbackPts.push({ time: "開盤", price: rt.open });
+          if (rt.low !== null && rt.low !== rt.open) fallbackPts.push({ time: "最低", price: rt.low });
+          if (rt.high !== null && rt.high !== rt.open) fallbackPts.push({ time: "最高", price: rt.high });
+          if (rt.price !== null) fallbackPts.push({ time: rt.timeStr || "收盤", price: rt.price });
+          if (fallbackPts.length >= 2) {
+            pts = fallbackPts;
+          } else {
+            ctx.fillStyle = "#64748b";
+            ctx.font = "14px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("無即時盤中取樣，等待最新報價...", w / 2, h / 2);
+            return;
+          }
         }
 
         const padL = 56;
@@ -2161,9 +2509,26 @@
         const fullBody = document.getElementById("fullTradesBody");
 
         if (!rt.trades.length) {
-          const emptyRow = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">等待真實量變或新成交筆數...</td></tr>`;
-          miniBody.innerHTML = emptyRow;
-          fullBody.innerHTML = emptyRow;
+          if (rt.price !== null || rt.prevClose !== null) {
+            const p = rt.price !== null ? rt.price : rt.prevClose;
+            const cls = getPriceClass(p, rt.prevClose);
+            const closeRow = `
+              <tr>
+                <td class="mono">${escapeHtml(rt.timeStr || "收盤")}</td>
+                <td class="mono">${fmtNum(rt.bid)}</td>
+                <td class="mono">${fmtNum(rt.ask)}</td>
+                <td class="mono ${cls}">${fmtNum(p)}</td>
+                <td class="mono">${fmtInt(rt.volumeLots)}</td>
+                <td><span class="badge-side badge-alert">收盤歷史基準</span></td>
+              </tr>
+            `;
+            miniBody.innerHTML = closeRow;
+            fullBody.innerHTML = closeRow;
+          } else {
+            const emptyRow = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">無即時量變，顯示收盤歷史基準中...</td></tr>`;
+            miniBody.innerHTML = emptyRow;
+            fullBody.innerHTML = emptyRow;
+          }
           return;
         }
 
@@ -2430,6 +2795,86 @@
         renderXqConditionGrid();
       }
 
+      function getSystemPrefersLight() {
+        return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+      }
+
+      function applyThemeMode() {
+        const useLight =
+          state.themeMode === "light" || (state.themeMode === "system" && getSystemPrefersLight());
+        document.body.classList.toggle("theme-light", useLight);
+
+        const modeName =
+          state.themeMode === "light"
+            ? "白底"
+            : state.themeMode === "system"
+            ? `跟隨系統（${useLight ? "白底" : "黑底"}）`
+            : "黑底";
+
+        const effEl = document.getElementById("effectiveThemeLabel");
+        if (effEl) effEl.textContent = `目前：${modeName}`;
+
+        document.querySelectorAll("#themeModeGroup .theme-seg-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.theme === state.themeMode);
+        });
+
+        const rt = ensureRuntime(state.currentSymbol);
+        renderIntradayChart(rt);
+        if (rt.klines && rt.klines.length) {
+          renderKlineView(rt);
+        }
+      }
+
+      function updateLiveMonitorBanner() {
+        const banner = document.getElementById("liveMonitorBanner");
+        const sumBox = document.getElementById("settingsMonitorSummary");
+        const activeRules = state.customRules.filter((r) => r.enabled).length;
+        const latestLog = state.alertLogs[0];
+        const pollText = state.pollEnabled ? "實時輪詢中(1s)" : "輪詢已暫停";
+        const latestText = latestLog
+          ? `最新觸發 ${latestLog.time} ${latestLog.symbol} ${latestLog.type}`
+          : "尚無觸發通知";
+
+        const statusLine = `實時監控：${pollText} · 啟用條件 ${activeRules} 項 · ${latestText}`;
+
+        if (banner) {
+          banner.classList.toggle("hidden", !state.liveBannerEnabled);
+          banner.textContent = statusLine;
+        }
+        if (sumBox) {
+          sumBox.textContent = [
+            `監控狀態：${pollText}`,
+            `啟用條件數：${activeRules} / ${state.customRules.length}`,
+            `提示音效：${state.soundEnabled ? "開" : "關"}（${state.ringtone}）`,
+            `震動回饋：${state.vibrateEnabled ? "開" : "關"}（${state.vibratePattern}）`,
+            `底色模式：${state.themeMode}`,
+            `最近通知：${latestText}`
+          ].join("
+");
+        }
+      }
+
+      function syncSettingsControls() {
+        syncTopButtons();
+        applyThemeMode();
+        updateLiveMonitorBanner();
+
+        const sndBtn = document.getElementById("setSoundToggleBtn");
+        if (sndBtn) sndBtn.textContent = `音效：${state.soundEnabled ? "開" : "關"}`;
+
+        const vibBtn = document.getElementById("setVibrateToggleBtn");
+        if (vibBtn) vibBtn.textContent = `震動：${state.vibrateEnabled ? "開" : "關"}`;
+
+        const banBtn = document.getElementById("setBannerToggleBtn");
+        if (banBtn) banBtn.textContent = `橫幅狀態：${state.liveBannerEnabled ? "開" : "關"}`;
+
+        const ringSel = document.getElementById("ringtoneSelect");
+        if (ringSel) ringSel.value = state.ringtone || "chime";
+
+        const vibSel = document.getElementById("vibratePatternSelect");
+        if (vibSel) vibSel.value = state.vibratePattern || "short";
+      }
+
       function switchMainTab(tabName) {
         document.querySelectorAll(".main-tab").forEach((el) => {
           el.classList.toggle("active", el.dataset.tab === tabName);
@@ -2441,6 +2886,8 @@
           loadKlines(state.currentSymbol);
         } else if (tabName === "monitor") {
           renderCustomRules();
+        } else if (tabName === "settings") {
+          syncSettingsControls();
         }
       }
 
@@ -2645,13 +3092,71 @@
         document.getElementById("manualFetchBtn").addEventListener("click", () => {
           pollCycle();
         });
+
+        document.querySelectorAll("#themeModeGroup .theme-seg-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.themeMode = btn.dataset.theme;
+            saveState();
+            syncSettingsControls();
+          });
+        });
+
+        document.getElementById("setSoundToggleBtn").addEventListener("click", () => {
+          state.soundEnabled = !state.soundEnabled;
+          saveState();
+          syncSettingsControls();
+        });
+
+        document.getElementById("ringtoneSelect").addEventListener("change", (e) => {
+          state.ringtone = e.target.value;
+          saveState();
+          syncSettingsControls();
+          playAlertTone(true);
+        });
+
+        document.getElementById("setVibrateToggleBtn").addEventListener("click", () => {
+          state.vibrateEnabled = !state.vibrateEnabled;
+          saveState();
+          syncSettingsControls();
+        });
+
+        document.getElementById("vibratePatternSelect").addEventListener("change", (e) => {
+          state.vibratePattern = e.target.value;
+          saveState();
+          syncSettingsControls();
+          triggerAlertVibration(true);
+        });
+
+        document.getElementById("setBannerToggleBtn").addEventListener("click", () => {
+          state.liveBannerEnabled = !state.liveBannerEnabled;
+          saveState();
+          syncSettingsControls();
+        });
+
+        document.getElementById("testAlertFeedbackBtn").addEventListener("click", () => {
+          showToast("鈴聲與震動測試", `鈴聲：${state.ringtone} · 震動：${state.vibratePattern}`);
+          playAlertTone(true);
+          triggerAlertVibration(true);
+        });
+
+        if (window.matchMedia) {
+          const mq = window.matchMedia("(prefers-color-scheme: light)");
+          if (mq.addEventListener) {
+            mq.addEventListener("change", () => {
+              if (state.themeMode === "system") {
+                applyThemeMode();
+              }
+            });
+          }
+        }
       }
 
       loadSavedState();
       ensureRuntime(state.currentSymbol);
       syncBuilderByCategory();
-      syncTopButtons();
+      syncSettingsControls();
       bindEvents();
+      loadKlines(state.currentSymbol);
       renderWatchlist();
       renderActiveStock();
       renderCustomRules();
