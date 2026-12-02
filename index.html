@@ -1159,7 +1159,7 @@
 
           <div id="xqCondListPane">
             <div class="xq-cond-header-row">
-              <span>價格 / 條件監控（<span id="ruleTargetSym">--</span>）</span>
+              <span>全市場台股條件監控（目前焦點：<span id="ruleTargetSym">--</span>）</span>
               <span class="mono">共 <strong id="xqCondCountNum" style="color:#38bdf8;">0</strong> 個條件</span>
             </div>
             <div id="xqActiveCondList"></div>
@@ -2196,10 +2196,80 @@
         }
       }
 
+
+      let allTwUniverse = [...DEFAULT_WATCHLIST];
+      let allTwUniverseLoaded = false;
+      let allTwScanCursor = 0;
+
+      async function ensureAllTwUniverse() {
+        if (allTwUniverseLoaded && allTwUniverse.length > 50) return allTwUniverse;
+        allTwUniverseLoaded = true;
+        const found = new Set([...DEFAULT_WATCHLIST, state.currentSymbol, ...state.watchlist]);
+
+        const endpoints = [
+          "https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
+          "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"
+        ];
+        for (const ep of endpoints) {
+          try {
+            const raw = await fetchWithTimeout(ep, 4500);
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) {
+              for (const row of arr) {
+                const code = String(row["公司代號"] || row["Code"] || "").trim();
+                if (/^[1-9]\d{3}$/.test(code)) {
+                  found.add(code);
+                }
+              }
+            }
+          } catch (e) {}
+        }
+
+        const fallbackPool = [
+          "1101","1102","1216","1301","1303","1326","1402","1503","1504","1513","1519","1605","1722","1802",
+          "2002","2006","2014","2027","2049","2105","2201","2204","2207","2301","2303","2308","2313","2317",
+          "2323","2324","2327","2330","2337","2344","2345","2353","2356","2357","2360","2363","2368","2371",
+          "2376","2377","2379","2382","2383","2385","2392","2395","2404","2408","2409","2412","2421","2436",
+          "2449","2454","2474","2480","2481","2489","2498","2504","2542","2603","2606","2609","2610","2615",
+          "2618","2633","2634","2637","2646","2707","2723","2727","2801","2809","2812","2823","2834","2880",
+          "2881","2882","2883","2884","2885","2886","2887","2890","2891","2892","2912","2915","3006","3008",
+          "3017","3023","3034","3035","3037","3044","3045","3056","3131","3189","3231","3293","3324","3376",
+          "3406","3443","3450","3481","3529","3532","3533","3583","3653","3661","3665","3680","3702","3706",
+          "3711","3714","4763","4904","4915","4919","4938","4958","4966","4968","4979","5269","5274","5347",
+          "5425","5483","5522","5871","5880","6121","6139","6147","6176","6213","6214","6223","6239","6269",
+          "6271","6274","6285","6409","6415","6446","6472","6488","6505","6515","6531","6669","6757","6770",
+          "6781","6805","6806","6919","8021","8046","8069","8112","8150","8210","8299","8358","8454","9904",
+          "9910","9914","9921","9938","9945"
+        ];
+        fallbackPool.forEach((c) => found.add(c));
+        allTwUniverse = Array.from(found);
+        return allTwUniverse;
+      }
+
+      function getNextAllTwBatch(prioritySyms, batchSize = 35) {
+        const priSet = new Set(prioritySyms);
+        const pool = allTwUniverse.filter((s) => !priSet.has(s));
+        if (!pool.length) return [];
+        const start = allTwScanCursor % pool.length;
+        const batch = [];
+        for (let i = 0; i < Math.min(batchSize, pool.length); i++) {
+          batch.push(pool[(start + i) % pool.length]);
+        }
+        allTwScanCursor = (start + batch.length) % pool.length;
+        return batch;
+      }
+
       async function pollCycle() {
         const statusEl = document.getElementById("connStatus");
         const diagEl = document.getElementById("diagBox");
-        const targets = Array.from(new Set([state.currentSymbol, ...state.watchlist])).filter(Boolean);
+        const priorityTargets = Array.from(new Set([state.currentSymbol, ...state.watchlist])).filter(Boolean);
+        const hasActiveRules = state.customRules.some((r) => r.enabled);
+        let extraMarketTargets = [];
+        if (hasActiveRules) {
+          await ensureAllTwUniverse();
+          extraMarketTargets = getNextAllTwBatch(priorityTargets, 35);
+        }
+        const targets = Array.from(new Set([...priorityTargets, ...extraMarketTargets])).filter(Boolean);
 
         if (!targets.length) return;
 
@@ -2864,7 +2934,7 @@
             } else {
               xqDraftRules.push({
                 id: `rule_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                scope: state.currentSymbol,
+                scope: "__ALL__",
                 category: tpl.cat,
                 comparator: tpl.op,
                 op: tpl.op,
@@ -2912,7 +2982,7 @@
       function renderCustomRules() {
         const listEl = document.getElementById("xqActiveCondList");
         const countEl = document.getElementById("xqCondCountNum");
-        const rulesForCurrent = state.customRules.filter((r) => r.scope === "__ALL__" || r.scope === state.currentSymbol);
+        const rulesForCurrent = state.customRules;
         if (countEl) countEl.textContent = String(rulesForCurrent.length);
         if (!listEl) return;
 
@@ -3236,7 +3306,7 @@
           }
           xqDraftRules.push({
             id: `rule_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            scope: state.currentSymbol,
+            scope: "__ALL__",
             category: xqPendingTemplate.cat,
             comparator: xqPendingTemplate.op,
             op: xqPendingTemplate.op,
@@ -3311,12 +3381,7 @@
           syncSettingsControls();
         });
 
-        document.getElementById("ringtoneSelect").addEventListener("change", (e) => {
-          state.ringtone = e.target.value;
-          saveState();
-          syncSettingsControls();
-          playAlertTone(true);
-        });
+        // 已移除不存在的 ringtoneSelect 綁定
 
         document.getElementById("setVibrateToggleBtn").addEventListener("click", () => {
           state.vibrateEnabled = !state.vibrateEnabled;
@@ -3371,10 +3436,20 @@
           });
         }
 
-        document.querySelectorAll("#klineTfGroup .kline-tf-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
+        const klineTfGroupEl = document.getElementById("klineTfGroup");
+        if (klineTfGroupEl) {
+          klineTfGroupEl.addEventListener("click", (e) => {
+            const btn = e.target.closest(".kline-tf-btn");
+            if (!btn || !btn.dataset.tf) return;
+            e.preventDefault();
             loadKlines(state.currentSymbol, btn.dataset.tf);
           });
+        }
+        document.querySelectorAll("#klineTfGroup .kline-tf-btn").forEach((btn) => {
+          btn.onclick = (e) => {
+            e.preventDefault();
+            loadKlines(state.currentSymbol, btn.dataset.tf);
+          };
         });
 
         document.getElementById("testAlertFeedbackBtn").addEventListener("click", () => {
