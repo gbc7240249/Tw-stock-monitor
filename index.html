@@ -315,7 +315,7 @@
     .ohlc-label { color: var(--text-muted); font-size: 11px; }
     .ohlc-val { font-weight: 700; font-size: 13px; margin-top: 2px; }
 
-    /* 警示建立器（下拉選擇條件類型＋動態欄位＋加入按鈕） */
+    /* 警示建立器 */
     .builder-box {
       background: var(--bg-panel-2);
       border: 1px solid var(--border);
@@ -358,63 +358,6 @@
 
     select:focus, input[type="number"]:focus, input[type="text"]:focus {
       border-color: var(--accent);
-    }
-
-    .rule-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .rule-item {
-      background: var(--bg-panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .rule-main {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .rule-badge {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      margin-right: 6px;
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-    }
-
-    .rule-badge.buy {
-      background: var(--up-soft);
-      color: var(--up);
-    }
-
-    .rule-badge.sell {
-      background: var(--down-soft);
-      color: var(--down);
-    }
-
-    .rule-badge.price {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fcd34d;
-    }
-
-    .rule-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
     /* 交易明細表格 */
@@ -597,7 +540,7 @@
     }
 
     .hidden { display: none !important; }
-  
+
     /* XQ 風格條件監控與編輯面板 */
     .xq-sub-switch {
       display: grid;
@@ -843,7 +786,6 @@
       padding: 14px;
     }
 
-  
     /* 淺色底色主題（白底高對比） */
     body.theme-light {
       --bg-app: #f1f5f9;
@@ -1008,7 +950,6 @@
     body.theme-light .banner-live-bar {
       background: rgba(2, 132, 199, 0.07);
     }
-
   </style>
 </head>
 <body>
@@ -1061,7 +1002,7 @@
       </div>
     </section>
 
-    <!-- 橫向分頁（自訂條件監控獨立一頁） -->
+    <!-- 橫向分頁 -->
     <nav class="main-tabs" id="mainTabs">
       <div class="main-tab active" data-tab="realtime">分時</div>
       <div class="main-tab" data-tab="monitor">條件監控</div>
@@ -1149,7 +1090,7 @@
         </div>
       </section>
 
-      <!-- 分頁 2：警示／條件監控（XQ 風格 通知/條件 + 編輯條件面板） -->
+      <!-- 分頁 2：警示／條件監控 -->
       <section id="tab-monitor" class="tab-panel hidden">
         <div id="monitorMainView" class="card">
           <div class="xq-sub-switch">
@@ -1228,7 +1169,7 @@
         </div>
       </section>
 
-      <!-- 分頁 3：交易明細（分時明細 / 警示觸發紀錄） -->
+      <!-- 分頁 3：交易明細 -->
       <section id="tab-trades" class="tab-panel hidden">
         <div class="card">
           <div class="sub-tabs">
@@ -1288,15 +1229,15 @@
       <section id="tab-kline" class="tab-panel hidden">
         <div class="card">
           <div class="card-title">
-            <span id="klineChartTitle">K 線走勢（1分）</span>
+            <span id="klineChartTitle">K 線走勢（1日K）</span>
             <span class="mono" id="klineStatus" style="font-size:11px; color:var(--text-sub);">載入中...</span>
           </div>
           <div id="klineTfGroup" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-            <button type="button" class="btn primary kline-tf-btn" data-tf="1m">1分</button>
+            <button type="button" class="btn kline-tf-btn" data-tf="1m">1分</button>
             <button type="button" class="btn kline-tf-btn" data-tf="3m">3分</button>
             <button type="button" class="btn kline-tf-btn" data-tf="5m">5分</button>
             <button type="button" class="btn kline-tf-btn" data-tf="15m">15分</button>
-            <button type="button" class="btn kline-tf-btn" data-tf="1d">1日</button>
+            <button type="button" class="btn primary kline-tf-btn" data-tf="1d">1日</button>
             <button type="button" class="btn kline-tf-btn" data-tf="5d">5日</button>
             <button type="button" class="btn kline-tf-btn" data-tf="10d">10日</button>
             <button type="button" class="btn kline-tf-btn" data-tf="20d">20日</button>
@@ -1383,7 +1324,7 @@
         </div>
       </section>
 
-      <!-- 分頁 7：設置（獨立頁面：鈴聲、震動、底色模式、橫幅實時監控狀態） -->
+      <!-- 分頁 7：設置 -->
       <section id="tab-settings" class="tab-panel hidden">
         <div class="card">
           <div class="card-title">
@@ -1547,7 +1488,7 @@
         vibrateEnabled: true,
         customAudioName: "",
         customAudioDataUrl: "",
-        klineTf: "1m",
+        klineTf: "1d",
         vibratePattern: "short",
         themeMode: "dark",
         liveBannerEnabled: true,
@@ -1578,6 +1519,7 @@
             samples: [],
             trades: [],
             klines: [],
+            klinesByTf: {},
             ruleCooldowns: {}
           };
         }
@@ -1610,9 +1552,6 @@
           if (typeof parsed.klineTf === "string" && ["1m","3m","5m","15m","1d","5d","10d","20d"].includes(parsed.klineTf)) {
             state.klineTf = parsed.klineTf;
           }
-          if (typeof parsed.ringtone === "string" && parsed.ringtone) {
-            state.ringtone = parsed.ringtone;
-          }
           if (typeof parsed.vibratePattern === "string" && parsed.vibratePattern) {
             state.vibratePattern = parsed.vibratePattern;
           }
@@ -1628,9 +1567,7 @@
           if (Array.isArray(parsed.alertLogs)) {
             state.alertLogs = parsed.alertLogs.slice(0, 100);
           }
-        } catch (e) {
-          // 忽略儲存讀取錯誤
-        }
+        } catch (e) {}
       }
 
       function saveState() {
@@ -1649,9 +1586,7 @@
             customRules: state.customRules.slice(0, 50),
             alertLogs: state.alertLogs.slice(0, 100)
           }));
-        } catch (e) {
-          // 忽略儲存寫入錯誤
-        }
+        } catch (e) {}
       }
 
       function nowTimeStr() {
@@ -1704,9 +1639,7 @@
           };
           beep(880, 0, 0.14, "triangle", 0.09);
           beep(1174.66, 0.15, 0.18, "triangle", 0.09);
-        } catch (e) {
-          // 忽略音效限制
-        }
+        } catch (e) {}
       }
 
       function triggerAlertVibration(forceVibrate = false) {
@@ -1716,7 +1649,6 @@
         let triggered = false;
 
         try {
-          // 支援常見原生/WebView 震動橋接介面（若外殼有注入）
           if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
             window.AndroidBridge.vibrate(totalMs);
             triggered = true;
@@ -1781,7 +1713,7 @@
         return "flat";
       }
 
-      async function fetchWithTimeout(url, timeoutMs = 4500) {
+      async function fetchWithTimeout(url, timeoutMs = 5500) {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), timeoutMs);
         try {
@@ -1879,9 +1811,7 @@
               timeStr: nowTimeStr(),
               source: "Yahoo 股市"
             };
-          } catch (e) {
-            // 嘗試下一個市場後綴
-          }
+          } catch (e) {}
         }
         throw new Error("Yahoo 無可用資料");
       }
@@ -2196,7 +2126,6 @@
         }
       }
 
-
       let allTwUniverse = [...DEFAULT_WATCHLIST];
       let allTwUniverseLoaded = false;
       let allTwScanCursor = 0;
@@ -2274,13 +2203,11 @@
         if (!targets.length) return;
 
         let gotAny = false;
-        let diagMsg = `[${nowTimeStr()}] 目標代號：${targets.join(", ")}
-`;
+        let diagMsg = `[${nowTimeStr()}] 目標代號：${targets.join(", ")}\n`;
 
         try {
           const batchMap = await fetchCnyesQuotes(targets);
-          diagMsg += `Cnyes 批次成功：取得 ${Object.keys(batchMap).length} 檔
-`;
+          diagMsg += `Cnyes 批次成功：取得 ${Object.keys(batchMap).length} 檔\n`;
 
           for (const sym of targets) {
             const rt = ensureRuntime(sym);
@@ -2292,28 +2219,23 @@
                 const yData = await fetchYahooQuote(sym);
                 evaluateRulesAndTrades(rt, yData);
                 gotAny = true;
-                diagMsg += `Yahoo 補抓 ${sym} 成功
-`;
+                diagMsg += `Yahoo 補抓 ${sym} 成功\n`;
               } catch (yErr) {
-                diagMsg += `${sym} 暫無即時報價（${yErr.message}）
-`;
+                diagMsg += `${sym} 暫無即時報價（${yErr.message}）\n`;
               }
             }
           }
         } catch (cErr) {
-          diagMsg += `Cnyes 批次失敗（${cErr.message}），改嘗試 Yahoo 逐檔...
-`;
+          diagMsg += `Cnyes 批次失敗（${cErr.message}），改嘗試 Yahoo 逐檔...\n`;
           for (const sym of targets) {
             const rt = ensureRuntime(sym);
             try {
               const yData = await fetchYahooQuote(sym);
               evaluateRulesAndTrades(rt, yData);
               gotAny = true;
-              diagMsg += `Yahoo ${sym} 成功
-`;
+              diagMsg += `Yahoo ${sym} 成功\n`;
             } catch (yErr) {
-              diagMsg += `Yahoo ${sym} 失敗：${yErr.message}
-`;
+              diagMsg += `Yahoo ${sym} 失敗：${yErr.message}\n`;
             }
           }
         }
@@ -2333,14 +2255,14 @@
       }
 
       const KLINE_TF_META = {
-        "1m":  { label: "1分K",  range: "2d",  interval: "1m",  groupSize: 1,  sliceCount: 90 },
-        "3m":  { label: "3分K",  range: "5d",  interval: "1m",  groupSize: 3,  sliceCount: 90 },
-        "5m":  { label: "5分K",  range: "5d",  interval: "5m",  groupSize: 1,  sliceCount: 90 },
-        "15m": { label: "15分K", range: "10d", interval: "15m", groupSize: 1,  sliceCount: 90 },
-        "1d":  { label: "1日K",  range: "3mo", interval: "1d",  groupSize: 1,  sliceCount: 60 },
-        "5d":  { label: "5日K",  range: "6mo", interval: "1d",  groupSize: 5,  sliceCount: 40 },
-        "10d": { label: "10日K", range: "1y",  interval: "1d",  groupSize: 10, sliceCount: 30 },
-        "20d": { label: "20日K", range: "1y",  interval: "1d",  groupSize: 20, sliceCount: 24 }
+        "1m":  { label: "1分K",  cnyesRes: "1",  groupSize: 1,  sliceCount: 90, isIntraday: true },
+        "3m":  { label: "3分K",  cnyesRes: "1",  groupSize: 3,  sliceCount: 90, isIntraday: true },
+        "5m":  { label: "5分K",  cnyesRes: "5",  groupSize: 1,  sliceCount: 90, isIntraday: true },
+        "15m": { label: "15分K", cnyesRes: "15", groupSize: 1,  sliceCount: 90, isIntraday: true },
+        "1d":  { label: "1日K",  cnyesRes: "D",  groupSize: 1,  sliceCount: 60, isIntraday: false },
+        "5d":  { label: "5日K",  cnyesRes: "D",  groupSize: 5,  sliceCount: 40, isIntraday: false },
+        "10d": { label: "10日K", cnyesRes: "D",  groupSize: 10, sliceCount: 30, isIntraday: false },
+        "20d": { label: "20日K", cnyesRes: "D",  groupSize: 20, sliceCount: 24, isIntraday: false }
       };
 
       function aggregateCandles(rawRows, groupSize, isIntraday) {
@@ -2363,54 +2285,164 @@
         return out;
       }
 
-      async function fetchYahooChartRows(symbol, range, interval, isIntraday) {
-        const suffixes = [".TW", ".TWO"];
-        for (const sfx of suffixes) {
+      // 來源 A：鉅亨網歷史 K 線 API（支援 CORS，涵蓋 1分/5分/15分/日K）
+      async function fetchCnyesHistoryRows(symbol, resolution, isIntraday) {
+        try {
+          const nowSec = Math.floor(Date.now() / 1000);
+          const spanSec = isIntraday ? 86400 * 7 : 86400 * 320;
+          const fromSec = nowSec - spanSec;
+          const url = `https://ws.api.cnyes.com/ws/api/v1/charting/history?symbol=TWS:${encodeURIComponent(symbol)}:STOCK&resolution=${encodeURIComponent(resolution)}&from=${fromSec}&to=${nowSec}`;
+          const raw = await fetchWithTimeout(url, 5500);
+          const j = JSON.parse(raw);
+          const d = j?.data;
+          if (!d || !Array.isArray(d.t) || !Array.isArray(d.c) || !d.t.length) return [];
+
+          const rows = [];
+          for (let i = 0; i < d.t.length; i++) {
+            const o = numOrNull(d.o?.[i]);
+            const h = numOrNull(d.h?.[i]);
+            const l = numOrNull(d.l?.[i]);
+            const c = numOrNull(d.c?.[i]);
+            const v = numOrNull(d.v?.[i]);
+            if (o !== null && h !== null && l !== null && c !== null) {
+              const dt = new Date(Number(d.t[i]) * 1000);
+              const mm = String(dt.getMonth() + 1).padStart(2, "0");
+              const dd = String(dt.getDate()).padStart(2, "0");
+              const hh = String(dt.getHours()).padStart(2, "0");
+              const mi = String(dt.getMinutes()).padStart(2, "0");
+              const dateStr = isIntraday
+                ? `${mm}/${dd} ${hh}:${mi}`
+                : `${dt.getFullYear()}/${mm}/${dd}`;
+              rows.push({
+                date: dateStr,
+                open: o,
+                high: h,
+                low: l,
+                close: c,
+                lots: v !== null ? Math.round(v) : 0
+              });
+            }
+          }
+          // 鉅亨回傳時間可能為新到舊，統一轉為舊到新
+          if (rows.length >= 2 && rows[0].date > rows[rows.length - 1].date) {
+            rows.reverse();
+          }
+          return rows;
+        } catch (e) {
+          return [];
+        }
+      }
+
+      // 來源 B：FinMind 免費歷史日線 API（純前端 CORS 支援，完整日線開高低收與成交股數）
+      async function fetchFinMindDailyRows(symbol) {
+        try {
+          const startDt = new Date(Date.now() - 260 * 86400 * 1000);
+          const yyyy = startDt.getFullYear();
+          const mm = String(startDt.getMonth() + 1).padStart(2, "0");
+          const dd = String(startDt.getDate()).padStart(2, "0");
+          const startStr = `${yyyy}-${mm}-${dd}`;
+          const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${encodeURIComponent(symbol)}&start_date=${startStr}`;
+          const raw = await fetchWithTimeout(url, 6000);
+          const j = JSON.parse(raw);
+          const arr = j?.data;
+          if (!Array.isArray(arr) || !arr.length) return [];
+          const rows = [];
+          for (const item of arr) {
+            const o = numOrNull(item.open);
+            const h = numOrNull(item.max);
+            const l = numOrNull(item.min);
+            const c = numOrNull(item.close);
+            const volShares = numOrNull(item.Trading_Volume);
+            if (o !== null && h !== null && l !== null && c !== null) {
+              rows.push({
+                date: String(item.date || "").replace(/-/g, "/"),
+                open: o,
+                high: h,
+                low: l,
+                close: c,
+                lots: volShares !== null ? Math.round(volShares / 1000) : 0
+              });
+            }
+          }
+          return rows;
+        } catch (e) {
+          return [];
+        }
+      }
+
+      // 來源 C：TWSE 證交所個股日成交資訊（抓最近 3 個月合併）
+      async function fetchTwseMonthlyDailyRows(symbol) {
+        const rows = [];
+        const now = new Date();
+        for (let mOffset = 2; mOffset >= 0; mOffset--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - mOffset, 1);
+          const yyyymmdd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}01`;
           try {
-            const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol + sfx)}?range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`;
+            const url = `https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=json&date=${yyyymmdd}&stockNo=${encodeURIComponent(symbol)}`;
             const raw = await fetchWithTimeout(url, 5500);
             const j = JSON.parse(raw);
-            const res = j?.chart?.result?.[0];
-            const ts = res?.timestamp || [];
-            const q = res?.indicators?.quote?.[0] || {};
-            if (ts.length && Array.isArray(q.close)) {
-              const rows = [];
-              for (let i = 0; i < ts.length; i++) {
-                const o = numOrNull(q.open?.[i]);
-                const h = numOrNull(q.high?.[i]);
-                const l = numOrNull(q.low?.[i]);
-                const c = numOrNull(q.close?.[i]);
-                const v = numOrNull(q.volume?.[i]);
+            if (j?.stat === "OK" && Array.isArray(j.data)) {
+              for (const r of j.data) {
+                // ["115/11/03", "成交股數", "成交金額", "開盤價", "最高價", "最低價", "收盤價", ...]
+                const rocParts = String(r[0] || "").split("/");
+                const dateStr = rocParts.length === 3
+                  ? `${Number(rocParts[0]) + 1911}/${rocParts[1]}/${rocParts[2]}`
+                  : String(r[0] || "");
+                const volShares = numOrNull(r[1]);
+                const o = numOrNull(r[3]);
+                const h = numOrNull(r[4]);
+                const l = numOrNull(r[5]);
+                const c = numOrNull(r[6]);
                 if (o !== null && h !== null && l !== null && c !== null) {
-                  const d = new Date(ts[i] * 1000);
-                  const mm = String(d.getMonth() + 1).padStart(2, "0");
-                  const dd = String(d.getDate()).padStart(2, "0");
-                  const hh = String(d.getHours()).padStart(2, "0");
-                  const mi = String(d.getMinutes()).padStart(2, "0");
-                  const dateStr = isIntraday
-                    ? `${mm}/${dd} ${hh}:${mi}`
-                    : `${d.getFullYear()}/${mm}/${dd}`;
                   rows.push({
                     date: dateStr,
                     open: o,
                     high: h,
                     low: l,
                     close: c,
-                    lots: v !== null ? Math.round(v / 1000) : 0
+                    lots: volShares !== null ? Math.round(volShares / 1000) : 0
                   });
                 }
               }
-              if (rows.length) return rows;
             }
           } catch (e) {}
         }
-        return [];
+        return rows;
+      }
+
+      // 將當日即時報價同步更新到歷史日線最後一根
+      function mergeTodayRealtimeCandle(rows, rt, isIntraday) {
+        if (isIntraday || !rows.length || rt.price === null) return rows;
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
+        const open = rt.open !== null ? rt.open : rt.price;
+        const high = rt.high !== null ? Math.max(rt.high, rt.price) : rt.price;
+        const low = rt.low !== null ? Math.min(rt.low, rt.price) : rt.price;
+        const close = rt.price;
+        const lots = rt.volumeLots !== null ? rt.volumeLots : 0;
+
+        const copy = rows.slice();
+        const last = copy[copy.length - 1];
+        if (last && last.date === todayStr) {
+          copy[copy.length - 1] = {
+            date: todayStr,
+            open,
+            high: Math.max(last.high, high),
+            low: Math.min(last.low, low),
+            close,
+            lots: Math.max(last.lots || 0, lots)
+          };
+        } else if (rt.open !== null) {
+          copy.push({ date: todayStr, open, high, low, close, lots });
+        }
+        return copy;
       }
 
       async function loadKlines(symbol, tfOverride = null) {
-        const tf = tfOverride || state.klineTf || "1m";
+        const tf = tfOverride || state.klineTf || "1d";
         state.klineTf = tf;
-        const meta = KLINE_TF_META[tf] || KLINE_TF_META["1m"];
+        saveState();
+        const meta = KLINE_TF_META[tf] || KLINE_TF_META["1d"];
         const rt = ensureRuntime(symbol);
         const kStatus = document.getElementById("klineStatus");
         const kTitle = document.getElementById("klineChartTitle");
@@ -2422,11 +2454,38 @@
         });
 
         try {
-          const isIntraday = tf.endsWith("m");
-          const baseRows = await fetchYahooChartRows(symbol, meta.range, meta.interval, isIntraday);
-          let series = aggregateCandles(baseRows, meta.groupSize, isIntraday);
+          const isIntraday = meta.isIntraday;
+          let baseRows = [];
 
-          // 若抓取到歷史分K且目前交易明細尚無資料，同步填入歷史分時明細供查詢
+          // 1. 先抓鉅亨歷史 K 線（分K與日K皆支援）
+          baseRows = await fetchCnyesHistoryRows(symbol, meta.cnyesRes, isIntraday);
+
+          // 2. 日K若鉅亨不足，改抓 FinMind 與 TWSE 歷史日線
+          if (!isIntraday && baseRows.length < 5) {
+            const fmRows = await fetchFinMindDailyRows(symbol);
+            if (fmRows.length > baseRows.length) baseRows = fmRows;
+          }
+          if (!isIntraday && baseRows.length < 5) {
+            const twseRows = await fetchTwseMonthlyDailyRows(symbol);
+            if (twseRows.length > baseRows.length) baseRows = twseRows;
+          }
+
+          // 3. 若分K休市無資料，退回日K顯示多根走勢避免只剩 1 根
+          let effectiveGroup = meta.groupSize;
+          let effectiveIntraday = isIntraday;
+          if (isIntraday && baseRows.length < 2) {
+            const dailyFallback = await fetchCnyesHistoryRows(symbol, "D", false);
+            const fmFallback = dailyFallback.length >= 5 ? dailyFallback : await fetchFinMindDailyRows(symbol);
+            if (fmFallback.length >= 2) {
+              baseRows = fmFallback;
+              effectiveGroup = 1;
+              effectiveIntraday = false;
+            }
+          }
+
+          baseRows = mergeTodayRealtimeCandle(baseRows, rt, effectiveIntraday);
+          const series = aggregateCandles(baseRows, effectiveGroup, effectiveIntraday);
+
           if (isIntraday && baseRows.length && !rt.trades.length) {
             rt.trades = baseRows
               .slice(-60)
@@ -2478,10 +2537,10 @@
       }
 
       function renderBigPlayerCost(rt) {
-        const tf = state.klineTf || "1m";
-        const meta = KLINE_TF_META[tf] || KLINE_TF_META["1m"];
+        const tf = state.klineTf || "1d";
+        const meta = KLINE_TF_META[tf] || KLINE_TF_META["1d"];
         const series = (rt.klinesByTf && rt.klinesByTf[tf]) ? rt.klinesByTf[tf] : (rt.klines || []);
-        const valid = series.filter((r) => Number.isFinite(r.close));
+        const valid = series.slice(-60).filter((r) => Number.isFinite(r.close));
 
         const basisEl = document.getElementById("bigCostBasis");
         const vwapEl = document.getElementById("costVwap");
@@ -2509,7 +2568,6 @@
         }
         const vwap = sumV > 0 ? (sumPV / sumV) : (valid.reduce((a, b) => a + b.close, 0) / valid.length);
 
-        // 放量／大單主戰區：取成交量前 25% 根 K 線的量價加權平均
         const sortedByVol = [...valid].sort((a, b) => (b.lots || 0) - (a.lots || 0));
         const topCount = Math.max(1, Math.ceil(sortedByVol.length * 0.25));
         const topSlice = sortedByVol.slice(0, topCount);
@@ -2709,7 +2767,7 @@
         const tbody = document.getElementById("klineTableBody");
 
         if (!rows.length) {
-          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">無日K資料</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">無K線資料</td></tr>`;
           return;
         }
 
@@ -2724,7 +2782,7 @@
         const maxH = Math.max(...rows.map((r) => r.high));
         const span = maxH - minL || 1;
         const step = plotW / rows.length;
-        const candleW = Math.max(2, Math.min(10, step * 0.65));
+        const candleW = Math.max(3, Math.min(12, step * 0.65));
 
         rows.forEach((r, idx) => {
           const cx = padL + idx * step + step / 2;
@@ -2737,7 +2795,7 @@
           const color = isUp ? "#ef4444" : "#22c55e";
 
           ctx.strokeStyle = color;
-          ctx.lineWidth = 1;
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(cx, yHigh);
           ctx.lineTo(cx, yLow);
@@ -2745,7 +2803,7 @@
 
           ctx.fillStyle = color;
           const topY = Math.min(yOpen, yClose);
-          const boxH = Math.max(1.5, Math.abs(yClose - yOpen));
+          const boxH = Math.max(2, Math.abs(yClose - yOpen));
           ctx.fillRect(cx - candleW / 2, topY, candleW, boxH);
         });
 
@@ -2754,6 +2812,11 @@
         ctx.textAlign = "right";
         ctx.fillText(fmtNum(maxH), padL - 6, padT + 8);
         ctx.fillText(fmtNum(minL), padL - 6, padT + plotH);
+
+        ctx.textAlign = "left";
+        ctx.fillText(rows[0].date, padL, h - 6);
+        ctx.textAlign = "right";
+        ctx.fillText(rows[rows.length - 1].date, w - padR, h - 6);
 
         renderBigPlayerCost(rt);
 
@@ -3177,6 +3240,7 @@
         ensureRuntime(clean);
         renderWatchlist();
         renderActiveStock();
+        loadKlines(clean);
         pollCycle();
       }
 
@@ -3381,8 +3445,6 @@
           syncSettingsControls();
         });
 
-        // 已移除不存在的 ringtoneSelect 綁定
-
         document.getElementById("setVibrateToggleBtn").addEventListener("click", () => {
           state.vibrateEnabled = !state.vibrateEnabled;
           saveState();
@@ -3445,12 +3507,6 @@
             loadKlines(state.currentSymbol, btn.dataset.tf);
           });
         }
-        document.querySelectorAll("#klineTfGroup .kline-tf-btn").forEach((btn) => {
-          btn.onclick = (e) => {
-            e.preventDefault();
-            loadKlines(state.currentSymbol, btn.dataset.tf);
-          };
-        });
 
         document.getElementById("testAlertFeedbackBtn").addEventListener("click", () => {
           const audioDesc = state.customAudioName ? `自訂音檔(${state.customAudioName})` : "內建提示音";
