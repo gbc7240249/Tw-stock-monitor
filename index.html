@@ -1053,7 +1053,7 @@
 
         <div class="card" style="margin-top:10px;">
           <div class="card-title">
-            <span>即時走勢與量能變化（滑鼠/觸控顯示十字線）</span>
+            <span>即時走勢與量能變化（左側價格橫條刻度 + 十字線）</span>
             <span class="mono" id="sampleCount" style="font-size:11px; color:var(--text-sub);">取樣 0 筆</span>
           </div>
           <canvas id="intradayCanvas" width="880" height="250"></canvas>
@@ -1519,10 +1519,9 @@
 
       const stockRuntime = {};
 
-      // 十字線狀態（分時圖與 K 線共用）
       const crosshairState = {
-        intraday: { active: false, normX: 0, normY: 0 },
-        kline: { active: false, normX: 0, normY: 0 }
+        intraday: { active: false, locked: false, idx: -1, normX: 0, normY: 0 },
+        kline: { active: false, locked: false, idx: -1, normX: 0, normY: 0 }
       };
 
       function ensureRuntime(sym) {
@@ -2097,7 +2096,6 @@
         return matchedBadge;
       }
 
-      // 細到每秒鐘（HH:MM:SS）的即時明細紀錄
       function evaluateRulesAndTrades(rt, incoming) {
         const nowStr = nowTimeStr();
         const prevPrice = rt.price;
@@ -2138,7 +2136,6 @@
 
         const alertTag = matchCustomRules(rt, incoming, deltaLots, side);
 
-        // 只要量差 > 0 或首筆報價／價格變動，就以秒（HH:MM:SS）記錄
         if (deltaLots > 0 || (prevVol === null && incoming.price !== null)) {
           rt.trades.unshift({
             time: nowStr,
@@ -2792,85 +2789,166 @@
         updateLiveMonitorBanner();
       }
 
-      // 繪製十字線與時間、價格標籤（分時與 K 線共用）
+      function drawLeftPriceAxisAndTicks(ctx, w, padL, padR, padT, plotH, minVal, maxVal, ticksCount = 7) {
+        const isLight = document.body.classList.contains("theme-light");
+        const axisLineColor = isLight ? "#94a3b8" : "#334155";
+        const tickLineColor = isLight ? "rgba(15, 23, 42, 0.14)" : "rgba(148, 163, 184, 0.16)";
+        const tickBarColor = isLight ? "#475569" : "#94a3b8";
+        const labelColor = isLight ? "#334155" : "#94a3b8";
+
+        ctx.save();
+        ctx.strokeStyle = axisLineColor;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.stroke();
+
+        ctx.font = "10px monospace";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        const steps = Math.max(2, ticksCount - 1);
+        for (let i = 0; i <= steps; i++) {
+          const ratio = i / steps;
+          const y = padT + ratio * plotH;
+          const val = maxVal - ratio * (maxVal - minVal);
+
+          ctx.strokeStyle = tickLineColor;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+
+          ctx.strokeStyle = tickBarColor;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padL - 5, y);
+          ctx.lineTo(padL, y);
+          ctx.stroke();
+
+          ctx.fillStyle = labelColor;
+          ctx.fillText(fmtNum(val), padL - 7, y);
+        }
+        ctx.restore();
+      }
+
       function drawCrosshairOverlay(ctx, w, h, padL, padR, padT, padB, minVal, maxVal, chState, pointsOrRows, mode) {
-        if (!chState || !chState.active) return;
+        if (!chState || (!chState.active && !chState.locked)) return;
         const plotW = w - padL - padR;
         const plotH = h - padT - padB;
         if (plotW <= 0 || plotH <= 0) return;
 
-        const cx = Math.max(padL, Math.min(w - padR, padL + chState.normX * plotW));
-        const cy = Math.max(padT, Math.min(h - padB, padT + chState.normY * plotH));
-
-        const ratioY = 1 - (cy - padT) / plotH;
-        const cursorPrice = minVal + ratioY * (maxVal - minVal);
+        let cx = Math.max(padL, Math.min(w - padR, padL + chState.normX * plotW));
+        let cy = Math.max(padT, Math.min(h - padB, padT + chState.normY * plotH));
 
         let timeLabel = "";
-        let itemPriceText = fmtNum(cursorPrice);
+        let itemPriceText = "";
+        let targetIdx = -1;
+
         if (Array.isArray(pointsOrRows) && pointsOrRows.length) {
-          const ratioX = (cx - padL) / plotW;
-          const idx = Math.max(0, Math.min(pointsOrRows.length - 1, Math.round(ratioX * (pointsOrRows.length - 1))));
-          const item = pointsOrRows[idx];
+          if (chState.locked && chState.idx >= 0) {
+            targetIdx = Math.max(0, Math.min(pointsOrRows.length - 1, chState.idx));
+          } else {
+            const ratioX = (cx - padL) / plotW;
+            targetIdx = Math.max(0, Math.min(pointsOrRows.length - 1, Math.round(ratioX * (pointsOrRows.length - 1))));
+          }
+          const item = pointsOrRows[targetIdx];
           if (item) {
             timeLabel = item.time || item.date || "";
-            if (mode === "kline" && item.close !== undefined) {
-              itemPriceText = `收 ${fmtNum(item.close)} · 游標 ${fmtNum(cursorPrice)}`;
+            if (mode === "kline") {
+              if (chState.locked) {
+                const step = plotW / pointsOrRows.length;
+                cx = padL + targetIdx * step + step / 2;
+                const yClose = padT + (1 - (item.close - minVal) / ((maxVal - minVal) || 1)) * plotH;
+                cy = Math.max(padT, Math.min(h - padB, yClose));
+              }
+              itemPriceText = `[${chState.locked ? "鎖定" : "檢視"}] 最高 ${fmtNum(item.high)} · 最低 ${fmtNum(item.low)} · 收 ${fmtNum(item.close)}`;
             } else if (item.price !== undefined) {
+              const ratioY = 1 - (cy - padT) / plotH;
+              const cursorPrice = minVal + ratioY * (maxVal - minVal);
               itemPriceText = `價 ${fmtNum(item.price)} · 游標 ${fmtNum(cursorPrice)}`;
             }
           }
         }
 
+        const ratioY = 1 - (cy - padT) / plotH;
+        const cursorPrice = minVal + ratioY * (maxVal - minVal);
+        if (!itemPriceText) itemPriceText = `價 ${fmtNum(cursorPrice)}`;
+
         ctx.save();
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.78)";
-        ctx.lineWidth = 1;
+
+        // 若為 K 線且有選中 K 棒，畫出該 K 棒最高與最低的水平虛線與刻度
+        if (mode === "kline" && targetIdx >= 0 && pointsOrRows[targetIdx]) {
+          const candle = pointsOrRows[targetIdx];
+          const span = (maxVal - minVal) || 1;
+          const yH = padT + (1 - (candle.high - minVal) / span) * plotH;
+          const yL = padT + (1 - (candle.low - minVal) / span) * plotH;
+
+          ctx.strokeStyle = "rgba(239, 68, 68, 0.72)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          ctx.moveTo(padL, yH);
+          ctx.lineTo(w - padR, yH);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(34, 197, 94, 0.72)";
+          ctx.beginPath();
+          ctx.moveTo(padL, yL);
+          ctx.lineTo(w - padR, yL);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        ctx.strokeStyle = chState.locked ? "rgba(245, 158, 11, 0.9)" : "rgba(56, 189, 248, 0.78)";
+        ctx.lineWidth = chState.locked ? 1.4 : 1;
         ctx.setLineDash([4, 3]);
 
-        // 垂直線
         ctx.beginPath();
         ctx.moveTo(cx, padT);
         ctx.lineTo(cx, h - padB);
         ctx.stroke();
 
-        // 水平線
         ctx.beginPath();
         ctx.moveTo(padL, cy);
         ctx.lineTo(w - padR, cy);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // 價格標籤（左側）
-        const priceTag = fmtNum(cursorPrice);
+        const priceTag = fmtNum(mode === "kline" && targetIdx >= 0 && pointsOrRows[targetIdx] ? pointsOrRows[targetIdx].close : cursorPrice);
         ctx.font = "bold 11px monospace";
-        const pw = Math.max(46, ctx.measureText(priceTag).width + 10);
+        const pw = Math.max(48, ctx.measureText(priceTag).width + 10);
         const py = Math.max(padT, Math.min(h - padB - 18, cy - 9));
-        ctx.fillStyle = "#0284c7";
+        ctx.fillStyle = chState.locked ? "#d97706" : "#0284c7";
         ctx.fillRect(2, py, pw, 18);
         ctx.fillStyle = "#ffffff";
         ctx.textAlign = "center";
-        ctx.fillText(priceTag, 2 + pw / 2, py + 13);
+        ctx.textBaseline = "middle";
+        ctx.fillText(priceTag, 2 + pw / 2, py + 9);
 
-        // 時間標籤（底部）
         if (timeLabel) {
           const tw = Math.max(54, ctx.measureText(timeLabel).width + 10);
           const tx = Math.max(padL, Math.min(w - padR - tw, cx - tw / 2));
           const ty = h - 20;
-          ctx.fillStyle = "#0284c7";
+          ctx.fillStyle = chState.locked ? "#d97706" : "#0284c7";
           ctx.fillRect(tx, ty, tw, 17);
           ctx.fillStyle = "#ffffff";
           ctx.textAlign = "center";
-          ctx.fillText(timeLabel, tx + tw / 2, ty + 12);
+          ctx.textBaseline = "middle";
+          ctx.fillText(timeLabel, tx + tw / 2, ty + 8.5);
         }
 
-        // 頂部即時十字線資訊列
         const infoText = `${timeLabel ? timeLabel + "  " : ""}${itemPriceText}`;
         ctx.font = "11px monospace";
         const iw = ctx.measureText(infoText).width + 12;
-        ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
         ctx.fillRect(padL + 6, 2, iw, 16);
-        ctx.fillStyle = "#38bdf8";
+        ctx.fillStyle = chState.locked ? "#fbbf24" : "#38bdf8";
         ctx.textAlign = "left";
-        ctx.fillText(infoText, padL + 12, 13);
+        ctx.textBaseline = "middle";
+        ctx.fillText(infoText, padL + 12, 10);
 
         ctx.restore();
       }
@@ -2882,7 +2960,8 @@
         const h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
-        ctx.fillStyle = "#0b1017";
+        const isLight = document.body.classList.contains("theme-light");
+        ctx.fillStyle = isLight ? "#ffffff" : "#0b1017";
         ctx.fillRect(0, 0, w, h);
 
         let pts = rt.samples;
@@ -2892,7 +2971,7 @@
           if (rt.open !== null) fallbackPts.push({ time: "開盤", price: rt.open });
           if (rt.low !== null && rt.low !== rt.open) fallbackPts.push({ time: "最低", price: rt.low });
           if (rt.high !== null && rt.high !== rt.open) fallbackPts.push({ time: "最高", price: rt.high });
-          if (rt.price !== null) fallbackPts.push({ time: rt.timeStr || "收盤", price: rt.price });
+          if (rt.price !== null) fallbackPts.push({ time: "收盤", price: rt.price });
           if (fallbackPts.length >= 2) {
             pts = fallbackPts;
           } else {
@@ -2904,7 +2983,7 @@
           }
         }
 
-        const padL = 56;
+        const padL = 62;
         const padR = 16;
         const padT = 22;
         const padB = 26;
@@ -2920,9 +2999,11 @@
           maxP *= 1.01;
         }
 
+        drawLeftPriceAxisAndTicks(ctx, w, padL, padR, padT, plotH, minP, maxP, 7);
+
         if (rt.prevClose !== null) {
           const refY = padT + (1 - (rt.prevClose - minP) / (maxP - minP)) * plotH;
-          ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
           ctx.setLineDash([4, 4]);
           ctx.beginPath();
           ctx.moveTo(padL, refY);
@@ -2946,12 +3027,8 @@
           ctx.stroke();
         }
 
-        ctx.fillStyle = "#94a3b8";
+        ctx.fillStyle = isLight ? "#334155" : "#94a3b8";
         ctx.font = "11px monospace";
-        ctx.textAlign = "right";
-        ctx.fillText(fmtNum(maxP), padL - 6, padT + 8);
-        ctx.fillText(fmtNum(minP), padL - 6, padT + plotH);
-
         ctx.textAlign = "left";
         ctx.fillText(pts[0].time, padL, h - 8);
         ctx.textAlign = "right";
@@ -2966,7 +3043,9 @@
         const w = canvas.width;
         const h = canvas.height;
         ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = "#0b1017";
+
+        const isLight = document.body.classList.contains("theme-light");
+        ctx.fillStyle = isLight ? "#ffffff" : "#0b1017";
         ctx.fillRect(0, 0, w, h);
 
         const rows = rt.klines.slice(-60);
@@ -2977,7 +3056,7 @@
           return;
         }
 
-        const padL = 56;
+        const padL = 62;
         const padR = 14;
         const padT = 22;
         const padB = 24;
@@ -2989,6 +3068,8 @@
         const span = maxH - minL || 1;
         const step = plotW / rows.length;
         const candleW = Math.max(3, Math.min(12, step * 0.65));
+
+        drawLeftPriceAxisAndTicks(ctx, w, padL, padR, padT, plotH, minL, maxH, 7);
 
         rows.forEach((r, idx) => {
           const cx = padL + idx * step + step / 2;
@@ -3013,12 +3094,8 @@
           ctx.fillRect(cx - candleW / 2, topY, candleW, boxH);
         });
 
-        ctx.fillStyle = "#94a3b8";
+        ctx.fillStyle = isLight ? "#334155" : "#94a3b8";
         ctx.font = "11px monospace";
-        ctx.textAlign = "right";
-        ctx.fillText(fmtNum(maxH), padL - 6, padT + 8);
-        ctx.fillText(fmtNum(minL), padL - 6, padT + plotH);
-
         ctx.textAlign = "left";
         ctx.fillText(rows[0].date, padL, h - 6);
         ctx.textAlign = "right";
@@ -3049,36 +3126,90 @@
       }
 
       function bindCrosshairEvents() {
-        const attach = (canvasId, targetKey, redrawFn) => {
-          const canvas = document.getElementById(canvasId);
-          if (!canvas) return;
-          const updateFromClientXY = (clientX, clientY) => {
-            const rect = canvas.getBoundingClientRect();
+        const intradayCanvas = document.getElementById("intradayCanvas");
+        if (intradayCanvas) {
+          const updateIntraday = (clientX, clientY) => {
+            const rect = intradayCanvas.getBoundingClientRect();
             if (!rect.width || !rect.height) return;
             const normX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
             const normY = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-            crosshairState[targetKey] = { active: true, normX, normY };
-            redrawFn(ensureRuntime(state.currentSymbol));
+            crosshairState.intraday = { active: true, locked: false, idx: -1, normX, normY };
+            renderIntradayChart(ensureRuntime(state.currentSymbol));
           };
-          canvas.addEventListener("mousemove", (e) => updateFromClientXY(e.clientX, e.clientY));
-          canvas.addEventListener("mouseleave", () => {
-            crosshairState[targetKey].active = false;
-            redrawFn(ensureRuntime(state.currentSymbol));
+          intradayCanvas.addEventListener("mousemove", (e) => updateIntraday(e.clientX, e.clientY));
+          intradayCanvas.addEventListener("mouseleave", () => {
+            crosshairState.intraday.active = false;
+            renderIntradayChart(ensureRuntime(state.currentSymbol));
           });
-          canvas.addEventListener("touchstart", (e) => {
-            if (e.touches && e.touches[0]) {
-              updateFromClientXY(e.touches[0].clientX, e.touches[0].clientY);
-            }
+          intradayCanvas.addEventListener("touchstart", (e) => {
+            if (e.touches && e.touches[0]) updateIntraday(e.touches[0].clientX, e.touches[0].clientY);
           }, { passive: true });
-          canvas.addEventListener("touchmove", (e) => {
-            if (e.touches && e.touches[0]) {
-              updateFromClientXY(e.touches[0].clientX, e.touches[0].clientY);
-            }
+          intradayCanvas.addEventListener("touchmove", (e) => {
+            if (e.touches && e.touches[0]) updateIntraday(e.touches[0].clientX, e.touches[0].clientY);
           }, { passive: true });
-        };
+        }
 
-        attach("intradayCanvas", "intraday", renderIntradayChart);
-        attach("klineCanvas", "kline", renderKlineView);
+        const klineCanvas = document.getElementById("klineCanvas");
+        if (klineCanvas) {
+          const getCandleIndexFromClientX = (clientX) => {
+            const rect = klineCanvas.getBoundingClientRect();
+            if (!rect.width) return -1;
+            const canvasX = ((clientX - rect.left) / rect.width) * klineCanvas.width;
+            const padL = 62;
+            const padR = 14;
+            const plotW = klineCanvas.width - padL - padR;
+            const rows = (ensureRuntime(state.currentSymbol).klines || []).slice(-60);
+            if (!rows.length || plotW <= 0) return -1;
+            const relX = Math.max(0, Math.min(plotW - 0.001, canvasX - padL));
+            return Math.max(0, Math.min(rows.length - 1, Math.floor((relX / plotW) * rows.length)));
+          };
+
+          const updateKlineHover = (clientX, clientY) => {
+            if (crosshairState.kline.locked) return;
+            const rect = klineCanvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const normX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            const normY = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+            const idx = getCandleIndexFromClientX(clientX);
+            crosshairState.kline = { active: true, locked: false, idx, normX, normY };
+            renderKlineView(ensureRuntime(state.currentSymbol));
+          };
+
+          const lockKlineAtClientXY = (clientX, clientY) => {
+            const rect = klineCanvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const idx = getCandleIndexFromClientX(clientX);
+            const rows = (ensureRuntime(state.currentSymbol).klines || []).slice(-60);
+            if (idx < 0 || !rows[idx]) return;
+            const normX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            const normY = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+            crosshairState.kline = { active: true, locked: true, idx, normX, normY };
+            renderKlineView(ensureRuntime(state.currentSymbol));
+          };
+
+          klineCanvas.addEventListener("mousemove", (e) => updateKlineHover(e.clientX, e.clientY));
+          klineCanvas.addEventListener("mouseleave", () => {
+            if (!crosshairState.kline.locked) {
+              crosshairState.kline.active = false;
+              renderKlineView(ensureRuntime(state.currentSymbol));
+            }
+          });
+          klineCanvas.addEventListener("click", (e) => {
+            lockKlineAtClientXY(e.clientX, e.clientY);
+          });
+          klineCanvas.addEventListener("dblclick", () => {
+            crosshairState.kline.locked = false;
+            crosshairState.kline.active = false;
+            crosshairState.kline.idx = -1;
+            renderKlineView(ensureRuntime(state.currentSymbol));
+          });
+          klineCanvas.addEventListener("touchend", (e) => {
+            const t = e.changedTouches && e.changedTouches[0];
+            if (t) {
+              lockKlineAtClientXY(t.clientX, t.clientY);
+            }
+          }, { passive: true });
+        }
       }
 
       function renderTradesTables(rt) {
@@ -3458,6 +3589,8 @@
         const clean = String(sym || "").trim().toUpperCase();
         if (!clean) return;
         state.currentSymbol = clean;
+        crosshairState.kline.locked = false;
+        crosshairState.kline.idx = -1;
         if (!state.watchlist.includes(clean)) {
           state.watchlist.unshift(clean);
           if (state.watchlist.length > 20) state.watchlist.pop();
@@ -3730,6 +3863,8 @@
             const btn = e.target.closest(".kline-tf-btn");
             if (!btn || !btn.dataset.tf) return;
             e.preventDefault();
+            crosshairState.kline.locked = false;
+            crosshairState.kline.idx = -1;
             loadKlines(state.currentSymbol, btn.dataset.tf);
           });
         }
@@ -3754,6 +3889,15 @@
           showToast("鈴聲與震動測試", `${audioDesc} · 震動：${state.vibratePattern}`);
           playAlertTone(true);
           triggerAlertVibration(true);
+        });
+
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && crosshairState.kline.locked) {
+            crosshairState.kline.locked = false;
+            crosshairState.kline.active = false;
+            crosshairState.kline.idx = -1;
+            renderKlineView(ensureRuntime(state.currentSymbol));
+          }
         });
 
         bindCrosshairEvents();
