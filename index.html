@@ -59,7 +59,6 @@
       padding-bottom: 68px;
     }
 
-    /* 頂部導覽與搜尋列 */
     .top-bar {
       position: sticky;
       top: 0;
@@ -162,7 +161,6 @@
       color: #fca5a5;
     }
 
-    /* 自選股橫向列 */
     .watchlist-bar {
       display: flex;
       gap: 6px;
@@ -190,7 +188,6 @@
       background: rgba(56, 189, 248, 0.14);
     }
 
-    /* 個股核心報價標頭 */
     .quote-header {
       display: grid;
       grid-template-columns: 1.05fr 1.15fr 1fr;
@@ -246,7 +243,6 @@
       margin-top: 2px;
     }
 
-    /* 主分頁列 */
     .main-tabs {
       display: flex;
       overflow-x: auto;
@@ -273,7 +269,6 @@
       background: rgba(56, 189, 248, 0.08);
     }
 
-    /* 內容區 */
     .content-area {
       padding: 10px 12px;
       display: flex;
@@ -315,7 +310,6 @@
     .ohlc-label { color: var(--text-muted); font-size: 11px; }
     .ohlc-val { font-weight: 700; font-size: 13px; margin-top: 2px; }
 
-    /* 警示建立器 */
     .builder-box {
       background: var(--bg-panel-2);
       border: 1px solid var(--border);
@@ -360,7 +354,6 @@
       border-color: var(--accent);
     }
 
-    /* 交易明細表格 */
     .sub-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -442,6 +435,8 @@
       background: #0b1017;
       border-radius: 8px;
       border: 1px solid var(--border);
+      touch-action: none;
+      cursor: crosshair;
     }
 
     .kv-list {
@@ -464,7 +459,6 @@
     .kv-label { color: var(--text-sub); }
     .kv-val { font-weight: 700; text-align: right; }
 
-    /* 通知橫幅 */
     .toast-stack {
       position: fixed;
       top: 12px;
@@ -492,7 +486,6 @@
       margin-bottom: 2px;
     }
 
-    /* 底部固定列 */
     .bottom-bar {
       position: fixed;
       bottom: 0;
@@ -541,7 +534,6 @@
 
     .hidden { display: none !important; }
 
-    /* XQ 風格條件監控與編輯面板 */
     .xq-sub-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -786,7 +778,6 @@
       padding: 14px;
     }
 
-    /* 淺色底色主題（白底高對比） */
     body.theme-light {
       --bg-app: #f1f5f9;
       --bg-panel: #ffffff;
@@ -872,7 +863,6 @@
       color: #b45309;
     }
 
-    /* 獨立「設置」頁面樣式 */
     .settings-group {
       display: flex;
       flex-direction: column;
@@ -950,6 +940,13 @@
     body.theme-light .banner-live-bar {
       background: rgba(2, 132, 199, 0.07);
     }
+
+    .branch-win-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
   </style>
 </head>
 <body>
@@ -983,7 +980,6 @@
       <div class="banner-live-bar mono" id="liveMonitorBanner">實時監控：初始化中...</div>
     </header>
 
-    <!-- 個股核心報價標頭 -->
     <section class="quote-header" id="quoteHeader">
       <div>
         <div class="stock-name" id="hdrName">--</div>
@@ -1002,7 +998,6 @@
       </div>
     </section>
 
-    <!-- 橫向分頁 -->
     <nav class="main-tabs" id="mainTabs">
       <div class="main-tab active" data-tab="realtime">分時</div>
       <div class="main-tab" data-tab="monitor">條件監控</div>
@@ -1014,7 +1009,6 @@
     </nav>
 
     <main class="content-area">
-      <!-- 分頁 1：分時 -->
       <section id="tab-realtime" class="tab-panel">
         <div class="card">
           <div class="card-title">
@@ -1059,7 +1053,7 @@
 
         <div class="card" style="margin-top:10px;">
           <div class="card-title">
-            <span>即時走勢與量能變化（真實報價取樣）</span>
+            <span>即時走勢與量能變化（滑鼠/觸控顯示十字線）</span>
             <span class="mono" id="sampleCount" style="font-size:11px; color:var(--text-sub);">取樣 0 筆</span>
           </div>
           <canvas id="intradayCanvas" width="880" height="250"></canvas>
@@ -1067,14 +1061,14 @@
 
         <div class="card" style="margin-top:10px;">
           <div class="card-title">
-            <span>即時交易明細（每秒量變比對）</span>
+            <span>即時交易明細（每秒量變比對 HH:MM:SS）</span>
             <button class="btn" style="padding:3px 8px; font-size:11px;" id="jumpTradesBtn">放大明細</button>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>時間</th>
+                  <th>時間(秒)</th>
                   <th>買價</th>
                   <th>賣價</th>
                   <th>成交</th>
@@ -1083,14 +1077,13 @@
                 </tr>
               </thead>
               <tbody id="miniTradesBody">
-                <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">等待真實行情量變或成交更新...</td></tr>
+                <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">等待每秒行情量變或成交更新...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- 分頁 2：警示／條件監控 -->
       <section id="tab-monitor" class="tab-panel hidden">
         <div id="monitorMainView" class="card">
           <div class="xq-sub-switch">
@@ -1169,7 +1162,6 @@
         </div>
       </section>
 
-      <!-- 分頁 3：交易明細 -->
       <section id="tab-trades" class="tab-panel hidden">
         <div class="card">
           <div class="sub-tabs">
@@ -1179,14 +1171,14 @@
 
           <div id="tradesSubPanel">
             <div class="card-title">
-              <span>逐筆 / 秒級成交明細（真實量差計算）</span>
+              <span>每秒成交明細（HH:MM:SS 真實量差計算）</span>
               <button class="btn" style="padding:3px 8px; font-size:11px;" id="clearTradesBtn">清除明細</button>
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>時間</th>
+                    <th>時間(秒)</th>
                     <th>買價</th>
                     <th>賣價</th>
                     <th>成交</th>
@@ -1195,7 +1187,7 @@
                   </tr>
                 </thead>
                 <tbody id="fullTradesBody">
-                  <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">尚無成交明細，每秒抓取中...</td></tr>
+                  <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">尚無每秒成交明細，每秒抓取中...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1225,7 +1217,6 @@
         </div>
       </section>
 
-      <!-- 分頁 4：K線 -->
       <section id="tab-kline" class="tab-panel hidden">
         <div class="card">
           <div class="card-title">
@@ -1264,20 +1255,29 @@
 
         <div class="card" style="margin-top:10px;">
           <div class="card-title">
-            <span>大戶成本估算（量價加權 / 放量主戰區）</span>
+            <span>大戶成本估算（各分點 1 / 5 / 10 / 20 / 60 日平均買賣價）</span>
             <span class="mono" id="bigCostBasis" style="font-size:11px; color:var(--accent);">--</span>
           </div>
+
+          <div class="branch-win-group" id="branchDaysGroup">
+            <button type="button" class="btn primary branch-day-btn" data-days="1">1日均價</button>
+            <button type="button" class="btn branch-day-btn" data-days="5">5日均價</button>
+            <button type="button" class="btn branch-day-btn" data-days="10">10日均價</button>
+            <button type="button" class="btn branch-day-btn" data-days="20">20日均價</button>
+            <button type="button" class="btn branch-day-btn" data-days="60">60日均價</button>
+          </div>
+
           <div class="ohlc-grid" style="grid-template-columns: repeat(2, 1fr);">
             <div class="ohlc-item">
-              <div class="ohlc-label">近期量價加權均價（VWAP估算）</div>
-              <div class="ohlc-val mono" id="costVwap">--</div>
+              <div class="ohlc-label" id="lblWinAvgBuy">區間平均買價</div>
+              <div class="ohlc-val mono up" id="costVwap">--</div>
             </div>
             <div class="ohlc-item">
-              <div class="ohlc-label">放量 / 大單主戰區成本</div>
-              <div class="ohlc-val mono" id="costSurge">--</div>
+              <div class="ohlc-label" id="lblWinAvgSell">區間平均賣價</div>
+              <div class="ohlc-val mono down" id="costSurge">--</div>
             </div>
             <div class="ohlc-item">
-              <div class="ohlc-label">現價 vs 主戰區成本差</div>
+              <div class="ohlc-label">現價 vs 區間均買價差</div>
               <div class="ohlc-val mono" id="costDiff">--</div>
             </div>
             <div class="ohlc-item">
@@ -1285,13 +1285,35 @@
               <div class="ohlc-val mono" id="costRange">--</div>
             </div>
           </div>
+
+          <div class="card-title" style="margin-top:10px; margin-bottom:6px;">
+            <span>各分點平均買賣價明細</span>
+            <span class="mono" id="branchSourceStatus" style="font-size:11px; color:var(--text-sub);">檢查分點來源中...</span>
+          </div>
+
+          <div class="table-wrap" style="max-height:220px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>分點名稱</th>
+                  <th>平均買價</th>
+                  <th>平均賣價</th>
+                  <th>買超/賣超(張)</th>
+                  <th>均價差</th>
+                </tr>
+              </thead>
+              <tbody id="branchAvgTableBody">
+                <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">尚未取得分點逐日買賣價明細</td></tr>
+              </tbody>
+            </table>
+          </div>
+
           <div class="diag-box" id="bigCostNote" style="margin-top:8px; font-size:11px;">
-            以抓取到的歷史 K 線與成交量加權估算大戶／主力平均成本區間（非券商分點實際成交單）。
+            公開免費瀏覽器端 API 通常不提供逐日各分點買賣均價明細；若未取得分點明細，上方將顯示該 1/5/10/20/60 日區間的量價加權買賣參考均價，絕不填入虛構分點。
           </div>
         </div>
       </section>
 
-      <!-- 分頁 5：籌碼 / 法人 -->
       <section id="tab-chips" class="tab-panel hidden">
         <div class="card">
           <div class="card-title">
@@ -1303,7 +1325,6 @@
         </div>
       </section>
 
-      <!-- 分頁 6：基本資料與連線診斷 -->
       <section id="tab-profile" class="tab-panel hidden">
         <div class="card">
           <div class="card-title"><span>個股基本資訊</span></div>
@@ -1324,7 +1345,6 @@
         </div>
       </section>
 
-      <!-- 分頁 7：設置 -->
       <section id="tab-settings" class="tab-panel hidden">
         <div class="card">
           <div class="card-title">
@@ -1489,6 +1509,7 @@
         customAudioName: "",
         customAudioDataUrl: "",
         klineTf: "1d",
+        branchDays: 1,
         vibratePattern: "short",
         themeMode: "dark",
         liveBannerEnabled: true,
@@ -1497,6 +1518,12 @@
       };
 
       const stockRuntime = {};
+
+      // 十字線狀態（分時圖與 K 線共用）
+      const crosshairState = {
+        intraday: { active: false, normX: 0, normY: 0 },
+        kline: { active: false, normX: 0, normY: 0 }
+      };
 
       function ensureRuntime(sym) {
         if (!stockRuntime[sym]) {
@@ -1520,6 +1547,8 @@
             trades: [],
             klines: [],
             klinesByTf: {},
+            dailyHistory: [],
+            branchRowsByDays: {},
             ruleCooldowns: {}
           };
         }
@@ -1552,6 +1581,9 @@
           if (typeof parsed.klineTf === "string" && ["1m","3m","5m","15m","1d","5d","10d","20d"].includes(parsed.klineTf)) {
             state.klineTf = parsed.klineTf;
           }
+          if (typeof parsed.branchDays === "number" && [1, 5, 10, 20, 60].includes(parsed.branchDays)) {
+            state.branchDays = parsed.branchDays;
+          }
           if (typeof parsed.vibratePattern === "string" && parsed.vibratePattern) {
             state.vibratePattern = parsed.vibratePattern;
           }
@@ -1580,6 +1612,7 @@
             customAudioName: state.customAudioName,
             customAudioDataUrl: state.customAudioDataUrl,
             klineTf: state.klineTf,
+            branchDays: state.branchDays,
             vibratePattern: state.vibratePattern,
             themeMode: state.themeMode,
             liveBannerEnabled: state.liveBannerEnabled,
@@ -1730,7 +1763,6 @@
         }
       }
 
-      // 真實來源 1：鉅亨網批次即時報價
       async function fetchCnyesQuotes(symbols) {
         const ids = symbols.map((s) => `TWS:${s}:STOCK`).join(",");
         const url = `https://ws.api.cnyes.com/ws/api/v1/quote/quotes/${encodeURIComponent(ids)}`;
@@ -1774,7 +1806,6 @@
         return map;
       }
 
-      // 真實來源 2：Yahoo 奇摩股市報價接口
       async function fetchYahooQuote(symbol) {
         const candidates = [
           `https://tw.stock.yahoo.com/_td-stock/api/resource/StockServices.stockList;fields=avgPrice,orderbook;symbol=${encodeURIComponent(symbol)}.TW`,
@@ -2066,6 +2097,7 @@
         return matchedBadge;
       }
 
+      // 細到每秒鐘（HH:MM:SS）的即時明細紀錄
       function evaluateRulesAndTrades(rt, incoming) {
         const nowStr = nowTimeStr();
         const prevPrice = rt.price;
@@ -2086,7 +2118,12 @@
 
         let deltaLots = 0;
         let side = "中性";
-        if (prevVol !== null && incoming.volumeLots !== null && incoming.volumeLots > prevVol) {
+        const hasVolDiff = prevVol !== null && incoming.volumeLots !== null && incoming.volumeLots > prevVol;
+        const hasPriceOrQuoteDiff =
+          incoming.price !== null &&
+          (prevPrice === null || incoming.price !== prevPrice || incoming.bid !== rt.bid || incoming.ask !== rt.ask);
+
+        if (hasVolDiff) {
           deltaLots = Math.round(incoming.volumeLots - prevVol);
           if (incoming.ask !== null && incoming.price !== null && incoming.price >= incoming.ask) {
             side = "外盤(買)";
@@ -2095,21 +2132,24 @@
           } else if (prevPrice !== null && incoming.price !== null) {
             side = incoming.price >= prevPrice ? "外盤(買)" : "內盤(賣)";
           }
+        } else if (hasPriceOrQuoteDiff && prevPrice !== null) {
+          side = incoming.price > prevPrice ? "外盤(買)" : incoming.price < prevPrice ? "內盤(賣)" : "中性";
         }
 
         const alertTag = matchCustomRules(rt, incoming, deltaLots, side);
 
-        if (deltaLots > 0) {
+        // 只要量差 > 0 或首筆報價／價格變動，就以秒（HH:MM:SS）記錄
+        if (deltaLots > 0 || (prevVol === null && incoming.price !== null)) {
           rt.trades.unshift({
             time: nowStr,
             bid: incoming.bid,
             ask: incoming.ask,
             price: incoming.price,
-            lots: deltaLots,
+            lots: deltaLots > 0 ? deltaLots : (incoming.volumeLots || 0),
             side,
             alertTag
           });
-          if (rt.trades.length > 150) rt.trades.length = 150;
+          if (rt.trades.length > 300) rt.trades.length = 300;
         }
 
         if (incoming.volumeLots !== null) {
@@ -2117,12 +2157,15 @@
         }
 
         if (incoming.price !== null) {
-          rt.samples.push({
-            time: nowStr,
-            price: incoming.price,
-            volumeLots: incoming.volumeLots || 0
-          });
-          if (rt.samples.length > 240) rt.samples.shift();
+          const lastSample = rt.samples[rt.samples.length - 1];
+          if (!lastSample || lastSample.time !== nowStr || lastSample.price !== incoming.price) {
+            rt.samples.push({
+              time: nowStr,
+              price: incoming.price,
+              volumeLots: incoming.volumeLots || 0
+            });
+            if (rt.samples.length > 600) rt.samples.shift();
+          }
         }
       }
 
@@ -2285,7 +2328,6 @@
         return out;
       }
 
-      // 來源 A：鉅亨網歷史 K 線 API（支援 CORS，涵蓋 1分/5分/15分/日K）
       async function fetchCnyesHistoryRows(symbol, resolution, isIntraday) {
         try {
           const nowSec = Math.floor(Date.now() / 1000);
@@ -2323,7 +2365,6 @@
               });
             }
           }
-          // 鉅亨回傳時間可能為新到舊，統一轉為舊到新
           if (rows.length >= 2 && rows[0].date > rows[rows.length - 1].date) {
             rows.reverse();
           }
@@ -2333,7 +2374,6 @@
         }
       }
 
-      // 來源 B：FinMind 免費歷史日線 API（純前端 CORS 支援，完整日線開高低收與成交股數）
       async function fetchFinMindDailyRows(symbol) {
         try {
           const startDt = new Date(Date.now() - 260 * 86400 * 1000);
@@ -2370,7 +2410,6 @@
         }
       }
 
-      // 來源 C：TWSE 證交所個股日成交資訊（抓最近 3 個月合併）
       async function fetchTwseMonthlyDailyRows(symbol) {
         const rows = [];
         const now = new Date();
@@ -2383,7 +2422,6 @@
             const j = JSON.parse(raw);
             if (j?.stat === "OK" && Array.isArray(j.data)) {
               for (const r of j.data) {
-                // ["115/11/03", "成交股數", "成交金額", "開盤價", "最高價", "最低價", "收盤價", ...]
                 const rocParts = String(r[0] || "").split("/");
                 const dateStr = rocParts.length === 3
                   ? `${Number(rocParts[0]) + 1911}/${rocParts[1]}/${rocParts[2]}`
@@ -2410,7 +2448,64 @@
         return rows;
       }
 
-      // 將當日即時報價同步更新到歷史日線最後一根
+      async function fetchBranchRowsForDays(symbol, days) {
+        try {
+          const startDt = new Date(Date.now() - Math.max(days * 2 + 7, 14) * 86400 * 1000);
+          const startStr = `${startDt.getFullYear()}-${String(startDt.getMonth() + 1).padStart(2, "0")}-${String(startDt.getDate()).padStart(2, "0")}`;
+          const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockBrokerDetail&data_id=${encodeURIComponent(symbol)}&start_date=${startStr}`;
+          const raw = await fetchWithTimeout(url, 4500);
+          const j = JSON.parse(raw);
+          const arr = j?.data;
+          if (!Array.isArray(arr) || !arr.length) return [];
+
+          const uniqueDates = Array.from(new Set(arr.map((x) => x.date).filter(Boolean))).sort();
+          const targetDates = new Set(uniqueDates.slice(-days));
+          const map = new Map();
+
+          for (const row of arr) {
+            if (!targetDates.has(row.date)) continue;
+            const name = String(row.securities_trader || row.broker_name || row.broker_id || "").trim();
+            if (!name) continue;
+            const buyVol = numOrNull(row.buy_vol ?? row.Buy_Volume ?? row.buy) || 0;
+            const sellVol = numOrNull(row.sell_vol ?? row.Sell_Volume ?? row.sell) || 0;
+            const buyAmt = numOrNull(row.buy_amount ?? row.Buy_Amount) || 0;
+            const sellAmt = numOrNull(row.sell_amount ?? row.Sell_Amount) || 0;
+            const closeRef = numOrNull(row.close) || 0;
+
+            if (!map.has(name)) {
+              map.set(name, { name, buyLots: 0, sellLots: 0, buyValSum: 0, sellValSum: 0 });
+            }
+            const agg = map.get(name);
+            const bLots = buyVol > 1000 ? Math.round(buyVol / 1000) : buyVol;
+            const sLots = sellVol > 1000 ? Math.round(sellVol / 1000) : sellVol;
+            agg.buyLots += bLots;
+            agg.sellLots += sLots;
+            agg.buyValSum += buyAmt > 0 ? buyAmt : (bLots * 1000 * closeRef);
+            agg.sellValSum += sellAmt > 0 ? sellAmt : (sLots * 1000 * closeRef);
+          }
+
+          const out = [];
+          for (const agg of map.values()) {
+            const avgBuy = agg.buyLots > 0 ? (agg.buyValSum / (agg.buyLots * 1000)) : null;
+            const avgSell = agg.sellLots > 0 ? (agg.sellValSum / (agg.sellLots * 1000)) : null;
+            const netLots = agg.buyLots - agg.sellLots;
+            if (avgBuy !== null || avgSell !== null) {
+              out.push({
+                name: agg.name,
+                avgBuy,
+                avgSell,
+                netLots,
+                spread: (avgBuy !== null && avgSell !== null) ? (avgSell - avgBuy) : null
+              });
+            }
+          }
+          out.sort((a, b) => Math.abs(b.netLots) - Math.abs(a.netLots));
+          return out.slice(0, 20);
+        } catch (e) {
+          return [];
+        }
+      }
+
       function mergeTodayRealtimeCandle(rows, rt, isIntraday) {
         if (isIntraday || !rows.length || rt.price === null) return rows;
         const now = new Date();
@@ -2457,10 +2552,8 @@
           const isIntraday = meta.isIntraday;
           let baseRows = [];
 
-          // 1. 先抓鉅亨歷史 K 線（分K與日K皆支援）
           baseRows = await fetchCnyesHistoryRows(symbol, meta.cnyesRes, isIntraday);
 
-          // 2. 日K若鉅亨不足，改抓 FinMind 與 TWSE 歷史日線
           if (!isIntraday && baseRows.length < 5) {
             const fmRows = await fetchFinMindDailyRows(symbol);
             if (fmRows.length > baseRows.length) baseRows = fmRows;
@@ -2470,7 +2563,16 @@
             if (twseRows.length > baseRows.length) baseRows = twseRows;
           }
 
-          // 3. 若分K休市無資料，退回日K顯示多根走勢避免只剩 1 根
+          if (!isIntraday && baseRows.length >= 2) {
+            rt.dailyHistory = mergeTodayRealtimeCandle(baseRows, rt, false);
+          } else if (!rt.dailyHistory.length) {
+            const dRows = await fetchCnyesHistoryRows(symbol, "D", false);
+            const fmFallback = dRows.length >= 5 ? dRows : await fetchFinMindDailyRows(symbol);
+            if (fmFallback.length) {
+              rt.dailyHistory = mergeTodayRealtimeCandle(fmFallback, rt, false);
+            }
+          }
+
           let effectiveGroup = meta.groupSize;
           let effectiveIntraday = isIntraday;
           if (isIntraday && baseRows.length < 2) {
@@ -2485,22 +2587,6 @@
 
           baseRows = mergeTodayRealtimeCandle(baseRows, rt, effectiveIntraday);
           const series = aggregateCandles(baseRows, effectiveGroup, effectiveIntraday);
-
-          if (isIntraday && baseRows.length && !rt.trades.length) {
-            rt.trades = baseRows
-              .slice(-60)
-              .reverse()
-              .map((r) => ({
-                time: r.date,
-                bid: null,
-                ask: null,
-                price: r.close,
-                lots: r.lots || 0,
-                side: r.close >= r.open ? "外盤(買)" : "內盤(賣)",
-                alertTag: "歷史分時"
-              }));
-            renderTradesTables(rt);
-          }
 
           if (series.length) {
             rt.klinesByTf = rt.klinesByTf || {};
@@ -2529,72 +2615,107 @@
 
           if (state.currentSymbol === symbol) {
             renderKlineView(rt);
-            renderBigPlayerCost(rt);
+            await renderBigPlayerCost(rt);
           }
         } catch (e) {
           if (kStatus) kStatus.textContent = "K線載入失敗";
         }
       }
 
-      function renderBigPlayerCost(rt) {
-        const tf = state.klineTf || "1d";
-        const meta = KLINE_TF_META[tf] || KLINE_TF_META["1d"];
-        const series = (rt.klinesByTf && rt.klinesByTf[tf]) ? rt.klinesByTf[tf] : (rt.klines || []);
-        const valid = series.slice(-60).filter((r) => Number.isFinite(r.close));
+      async function renderBigPlayerCost(rt) {
+        const days = state.branchDays || 1;
+        document.querySelectorAll("#branchDaysGroup .branch-day-btn").forEach((b) => {
+          b.classList.toggle("primary", Number(b.dataset.days) === days);
+        });
 
         const basisEl = document.getElementById("bigCostBasis");
         const vwapEl = document.getElementById("costVwap");
         const surgeEl = document.getElementById("costSurge");
         const diffEl = document.getElementById("costDiff");
         const rangeEl = document.getElementById("costRange");
+        const lblBuy = document.getElementById("lblWinAvgBuy");
+        const lblSell = document.getElementById("lblWinAvgSell");
+        const branchSrcEl = document.getElementById("branchSourceStatus");
+        const branchBody = document.getElementById("branchAvgTableBody");
 
-        if (basisEl) basisEl.textContent = `依據 ${meta.label}（${valid.length} 根）`;
+        if (lblBuy) lblBuy.textContent = `${days}日量價加權買價`;
+        if (lblSell) lblSell.textContent = `${days}日量價加權賣價`;
 
-        if (!valid.length) {
+        const dRows = (rt.dailyHistory && rt.dailyHistory.length ? rt.dailyHistory : rt.klines || []).slice(-days);
+        if (basisEl) basisEl.textContent = `近 ${days} 日（實際 ${dRows.length} 根）`;
+
+        if (!dRows.length) {
           if (vwapEl) vwapEl.textContent = "--";
           if (surgeEl) surgeEl.textContent = "--";
           if (diffEl) diffEl.textContent = "--";
           if (rangeEl) rangeEl.textContent = "--";
-          return;
+        } else {
+          let buyPV = 0, buyV = 0, sellPV = 0, sellV = 0;
+          for (const r of dRows) {
+            const typP = (r.high + r.low + r.close) / 3;
+            const lots = Math.max(0, Number(r.lots) || 0);
+            const isUpDay = r.close >= r.open;
+            const buyWeight = isUpDay ? 0.65 : 0.35;
+            const sellWeight = 1 - buyWeight;
+            const bLots = lots * buyWeight;
+            const sLots = lots * sellWeight;
+            buyPV += typP * bLots;
+            buyV += bLots;
+            sellPV += typP * sLots;
+            sellV += sLots;
+          }
+          const fallbackAvg = dRows.reduce((a, b) => a + b.close, 0) / dRows.length;
+          const avgBuyP = buyV > 0 ? (buyPV / buyV) : fallbackAvg;
+          const avgSellP = sellV > 0 ? (sellPV / sellV) : fallbackAvg;
+          const minCost = Math.min(...dRows.map((r) => r.low));
+          const maxCost = Math.max(...dRows.map((r) => r.high));
+          const curPrice = rt.price !== null ? rt.price : dRows[dRows.length - 1].close;
+          const diff = curPrice - avgBuyP;
+          const diffPct = avgBuyP !== 0 ? (diff / avgBuyP) * 100 : 0;
+
+          if (vwapEl) vwapEl.textContent = fmtNum(avgBuyP);
+          if (surgeEl) surgeEl.textContent = fmtNum(avgSellP);
+          if (diffEl) {
+            const sign = diff >= 0 ? "+" : "";
+            diffEl.textContent = `${sign}${fmtNum(diff)} (${sign}${diffPct.toFixed(2)}%)`;
+            diffEl.className = `ohlc-val mono ${diff >= 0 ? "up" : "down"}`;
+          }
+          if (rangeEl) rangeEl.textContent = `${fmtNum(minCost)} ~ ${fmtNum(maxCost)}`;
         }
 
-        let sumPV = 0;
-        let sumV = 0;
-        for (const r of valid) {
-          const typP = (r.high + r.low + r.close) / 3;
-          const vol = Math.max(0, Number(r.lots) || 0);
-          sumPV += typP * vol;
-          sumV += vol;
+        if (branchSrcEl) branchSrcEl.textContent = `查詢近 ${days} 日分點中...`;
+        let branchRows = rt.branchRowsByDays?.[days];
+        if (!Array.isArray(branchRows)) {
+          branchRows = await fetchBranchRowsForDays(rt.symbol, days);
+          rt.branchRowsByDays = rt.branchRowsByDays || {};
+          rt.branchRowsByDays[days] = branchRows;
         }
-        const vwap = sumV > 0 ? (sumPV / sumV) : (valid.reduce((a, b) => a + b.close, 0) / valid.length);
 
-        const sortedByVol = [...valid].sort((a, b) => (b.lots || 0) - (a.lots || 0));
-        const topCount = Math.max(1, Math.ceil(sortedByVol.length * 0.25));
-        const topSlice = sortedByVol.slice(0, topCount);
-        let topPV = 0;
-        let topV = 0;
-        for (const r of topSlice) {
-          const typP = (r.high + r.low + r.close) / 3;
-          const vol = Math.max(1, Number(r.lots) || 1);
-          topPV += typP * vol;
-          topV += vol;
+        if (branchRows.length) {
+          if (branchSrcEl) branchSrcEl.textContent = `已取得近 ${days} 日 ${branchRows.length} 個分點`;
+          if (branchBody) {
+            branchBody.innerHTML = branchRows
+              .map((b) => {
+                const netCls = b.netLots >= 0 ? "up" : "down";
+                const spreadStr = b.spread !== null ? `${b.spread >= 0 ? "+" : ""}${fmtNum(b.spread)}` : "--";
+                return `
+                  <tr>
+                    <td style="font-weight:700;">${escapeHtml(b.name)}</td>
+                    <td class="mono up">${b.avgBuy !== null ? fmtNum(b.avgBuy) : "--"}</td>
+                    <td class="mono down">${b.avgSell !== null ? fmtNum(b.avgSell) : "--"}</td>
+                    <td class="mono ${netCls}" style="font-weight:700;">${b.netLots >= 0 ? "+" : ""}${fmtInt(b.netLots)}</td>
+                    <td class="mono">${spreadStr}</td>
+                  </tr>
+                `;
+              })
+              .join("");
+          }
+        } else {
+          if (branchSrcEl) branchSrcEl.textContent = `公開免費接口無近 ${days} 日逐分點明細`;
+          if (branchBody) {
+            branchBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">目前無公開免費分點逐日買賣價明細（上方已顯示近 ${days} 日區間量價均價）</td></tr>`;
+          }
         }
-        const surgeCost = topV > 0 ? (topPV / topV) : vwap;
-
-        const minCost = Math.min(...valid.map((r) => r.low));
-        const maxCost = Math.max(...valid.map((r) => r.high));
-        const curPrice = rt.price !== null ? rt.price : valid[valid.length - 1].close;
-        const diff = curPrice - surgeCost;
-        const diffPct = surgeCost !== 0 ? (diff / surgeCost) * 100 : 0;
-
-        if (vwapEl) vwapEl.textContent = fmtNum(vwap);
-        if (surgeEl) surgeEl.textContent = fmtNum(surgeCost);
-        if (diffEl) {
-          const sign = diff >= 0 ? "+" : "";
-          diffEl.textContent = `${sign}${fmtNum(diff)} (${sign}${diffPct.toFixed(2)}%)`;
-          diffEl.className = `ohlc-val mono ${diff >= 0 ? "up" : "down"}`;
-        }
-        if (rangeEl) rangeEl.textContent = `${fmtNum(minCost)} ~ ${fmtNum(maxCost)}`;
       }
 
       function renderWatchlist() {
@@ -2671,6 +2792,89 @@
         updateLiveMonitorBanner();
       }
 
+      // 繪製十字線與時間、價格標籤（分時與 K 線共用）
+      function drawCrosshairOverlay(ctx, w, h, padL, padR, padT, padB, minVal, maxVal, chState, pointsOrRows, mode) {
+        if (!chState || !chState.active) return;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        if (plotW <= 0 || plotH <= 0) return;
+
+        const cx = Math.max(padL, Math.min(w - padR, padL + chState.normX * plotW));
+        const cy = Math.max(padT, Math.min(h - padB, padT + chState.normY * plotH));
+
+        const ratioY = 1 - (cy - padT) / plotH;
+        const cursorPrice = minVal + ratioY * (maxVal - minVal);
+
+        let timeLabel = "";
+        let itemPriceText = fmtNum(cursorPrice);
+        if (Array.isArray(pointsOrRows) && pointsOrRows.length) {
+          const ratioX = (cx - padL) / plotW;
+          const idx = Math.max(0, Math.min(pointsOrRows.length - 1, Math.round(ratioX * (pointsOrRows.length - 1))));
+          const item = pointsOrRows[idx];
+          if (item) {
+            timeLabel = item.time || item.date || "";
+            if (mode === "kline" && item.close !== undefined) {
+              itemPriceText = `收 ${fmtNum(item.close)} · 游標 ${fmtNum(cursorPrice)}`;
+            } else if (item.price !== undefined) {
+              itemPriceText = `價 ${fmtNum(item.price)} · 游標 ${fmtNum(cursorPrice)}`;
+            }
+          }
+        }
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.78)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 3]);
+
+        // 垂直線
+        ctx.beginPath();
+        ctx.moveTo(cx, padT);
+        ctx.lineTo(cx, h - padB);
+        ctx.stroke();
+
+        // 水平線
+        ctx.beginPath();
+        ctx.moveTo(padL, cy);
+        ctx.lineTo(w - padR, cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 價格標籤（左側）
+        const priceTag = fmtNum(cursorPrice);
+        ctx.font = "bold 11px monospace";
+        const pw = Math.max(46, ctx.measureText(priceTag).width + 10);
+        const py = Math.max(padT, Math.min(h - padB - 18, cy - 9));
+        ctx.fillStyle = "#0284c7";
+        ctx.fillRect(2, py, pw, 18);
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.fillText(priceTag, 2 + pw / 2, py + 13);
+
+        // 時間標籤（底部）
+        if (timeLabel) {
+          const tw = Math.max(54, ctx.measureText(timeLabel).width + 10);
+          const tx = Math.max(padL, Math.min(w - padR - tw, cx - tw / 2));
+          const ty = h - 20;
+          ctx.fillStyle = "#0284c7";
+          ctx.fillRect(tx, ty, tw, 17);
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.fillText(timeLabel, tx + tw / 2, ty + 12);
+        }
+
+        // 頂部即時十字線資訊列
+        const infoText = `${timeLabel ? timeLabel + "  " : ""}${itemPriceText}`;
+        ctx.font = "11px monospace";
+        const iw = ctx.measureText(infoText).width + 12;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+        ctx.fillRect(padL + 6, 2, iw, 16);
+        ctx.fillStyle = "#38bdf8";
+        ctx.textAlign = "left";
+        ctx.fillText(infoText, padL + 12, 13);
+
+        ctx.restore();
+      }
+
       function renderIntradayChart(rt) {
         const canvas = document.getElementById("intradayCanvas");
         const ctx = canvas.getContext("2d");
@@ -2702,7 +2906,7 @@
 
         const padL = 56;
         const padR = 16;
-        const padT = 18;
+        const padT = 22;
         const padB = 26;
         const plotW = w - padL - padR;
         const plotH = h - padT - padB;
@@ -2752,6 +2956,8 @@
         ctx.fillText(pts[0].time, padL, h - 8);
         ctx.textAlign = "right";
         ctx.fillText(pts[pts.length - 1].time, w - padR, h - 8);
+
+        drawCrosshairOverlay(ctx, w, h, padL, padR, padT, padB, minP, maxP, crosshairState.intraday, pts, "intraday");
       }
 
       function renderKlineView(rt) {
@@ -2773,7 +2979,7 @@
 
         const padL = 56;
         const padR = 14;
-        const padT = 16;
+        const padT = 22;
         const padB = 24;
         const plotW = w - padL - padR;
         const plotH = h - padT - padB;
@@ -2818,6 +3024,8 @@
         ctx.textAlign = "right";
         ctx.fillText(rows[rows.length - 1].date, w - padR, h - 6);
 
+        drawCrosshairOverlay(ctx, w, h, padL, padR, padT, padB, minL, maxH, crosshairState.kline, rows, "kline");
+
         renderBigPlayerCost(rt);
 
         tbody.innerHTML = rows
@@ -2840,29 +3048,47 @@
           .join("");
       }
 
+      function bindCrosshairEvents() {
+        const attach = (canvasId, targetKey, redrawFn) => {
+          const canvas = document.getElementById(canvasId);
+          if (!canvas) return;
+          const updateFromClientXY = (clientX, clientY) => {
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const normX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            const normY = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+            crosshairState[targetKey] = { active: true, normX, normY };
+            redrawFn(ensureRuntime(state.currentSymbol));
+          };
+          canvas.addEventListener("mousemove", (e) => updateFromClientXY(e.clientX, e.clientY));
+          canvas.addEventListener("mouseleave", () => {
+            crosshairState[targetKey].active = false;
+            redrawFn(ensureRuntime(state.currentSymbol));
+          });
+          canvas.addEventListener("touchstart", (e) => {
+            if (e.touches && e.touches[0]) {
+              updateFromClientXY(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          }, { passive: true });
+          canvas.addEventListener("touchmove", (e) => {
+            if (e.touches && e.touches[0]) {
+              updateFromClientXY(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          }, { passive: true });
+        };
+
+        attach("intradayCanvas", "intraday", renderIntradayChart);
+        attach("klineCanvas", "kline", renderKlineView);
+      }
+
       function renderTradesTables(rt) {
         const miniBody = document.getElementById("miniTradesBody");
         const fullBody = document.getElementById("fullTradesBody");
 
         if (!rt.trades.length) {
-          const histRows = (rt.klinesByTf && rt.klinesByTf["1m"] && rt.klinesByTf["1m"].length)
-            ? rt.klinesByTf["1m"].slice(-30).reverse().map((r) => ({
-                time: r.date,
-                bid: null,
-                ask: null,
-                price: r.close,
-                lots: r.lots || 0,
-                side: r.close >= r.open ? "外盤(買)" : "內盤(賣)",
-                alertTag: "歷史1分"
-              }))
-            : [];
-          if (histRows.length) {
-            rt.trades = histRows;
-          } else if (rt.price !== null || rt.prevClose !== null) {
-            const emptyRow = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">無即時量變，顯示收盤歷史基準中...</td></tr>`;
-            miniBody.innerHTML = emptyRow;
-            fullBody.innerHTML = emptyRow;
-          }
+          const emptyRow = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">等待每秒量變或成交更新（HH:MM:SS）...</td></tr>`;
+          miniBody.innerHTML = emptyRow;
+          fullBody.innerHTML = emptyRow;
           return;
         }
 
@@ -3508,12 +3734,29 @@
           });
         }
 
+        const branchDaysGroupEl = document.getElementById("branchDaysGroup");
+        if (branchDaysGroupEl) {
+          branchDaysGroupEl.addEventListener("click", (e) => {
+            const btn = e.target.closest(".branch-day-btn");
+            if (!btn || !btn.dataset.days) return;
+            e.preventDefault();
+            const dNum = Number(btn.dataset.days);
+            if ([1, 5, 10, 20, 60].includes(dNum)) {
+              state.branchDays = dNum;
+              saveState();
+              renderBigPlayerCost(ensureRuntime(state.currentSymbol));
+            }
+          });
+        }
+
         document.getElementById("testAlertFeedbackBtn").addEventListener("click", () => {
           const audioDesc = state.customAudioName ? `自訂音檔(${state.customAudioName})` : "內建提示音";
           showToast("鈴聲與震動測試", `${audioDesc} · 震動：${state.vibratePattern}`);
           playAlertTone(true);
           triggerAlertVibration(true);
         });
+
+        bindCrosshairEvents();
 
         if (window.matchMedia) {
           const mq = window.matchMedia("(prefers-color-scheme: light)");
