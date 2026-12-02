@@ -1093,7 +1093,7 @@
 
           <div id="xqCondListPane">
             <div class="xq-cond-header-row">
-              <span>全市場台股條件監控（目前焦點：<span id="ruleTargetSym">--</span>）</span>
+              <span>個股條件監控（目前焦點：<span id="ruleTargetSym">--</span>）</span>
               <span class="mono">共 <strong id="xqCondCountNum" style="color:#38bdf8;">0</strong> 個條件</span>
             </div>
             <div id="xqActiveCondList"></div>
@@ -1443,7 +1443,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "tw_real_monitor_state_v3";
+      const STORAGE_KEY = "tw_real_monitor_state_v4";
       const DEFAULT_WATCHLIST = ["6285", "2330", "2454", "2317", "2603"];
 
       const CATEGORY_OPTIONS = {
@@ -1525,10 +1525,11 @@
       };
 
       function ensureRuntime(sym) {
-        if (!stockRuntime[sym]) {
-          stockRuntime[sym] = {
-            symbol: sym,
-            name: sym,
+        const clean = String(sym || "").trim().toUpperCase();
+        if (!stockRuntime[clean]) {
+          stockRuntime[clean] = {
+            symbol: clean,
+            name: clean,
             market: "",
             industry: "--",
             price: null,
@@ -1551,12 +1552,12 @@
             ruleCooldowns: {}
           };
         }
-        return stockRuntime[sym];
+        return stockRuntime[clean];
       }
 
       function loadSavedState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("tw_real_monitor_state_v3");
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.watchlist) && parsed.watchlist.length) {
@@ -1593,7 +1594,11 @@
             state.liveBannerEnabled = parsed.liveBannerEnabled;
           }
           if (Array.isArray(parsed.customRules)) {
-            state.customRules = parsed.customRules.slice(0, 50);
+            state.customRules = parsed.customRules.slice(0, 50).map((r) => ({
+              ...r,
+              symbol: String(r.symbol || (r.scope && r.scope !== "__ALL__" ? r.scope : state.currentSymbol)).trim().toUpperCase(),
+              scope: String(r.symbol || (r.scope && r.scope !== "__ALL__" ? r.scope : state.currentSymbol)).trim().toUpperCase()
+            }));
           }
           if (Array.isArray(parsed.alertLogs)) {
             state.alertLogs = parsed.alertLogs.slice(0, 100);
@@ -1921,28 +1926,39 @@
       let xqCatFilter = "price";
       let xqPendingTemplate = null;
 
+      function getRuleTargetSymbol(r) {
+        return String(r.symbol || (r.scope && r.scope !== "__ALL__" ? r.scope : state.currentSymbol) || state.currentSymbol).trim().toUpperCase();
+      }
+
       function formatRuleDisplayText(r) {
+        const sym = getRuleTargetSymbol(r);
+        const symName = stockRuntime[sym]?.name && stockRuntime[sym].name !== sym ? `${sym} ${stockRuntime[sym].name}` : sym;
+        let condText = "";
         if (r.templateLabel) {
           if (r.needsX && r.value !== null && r.value !== undefined) {
-            return r.templateLabel.replace(/X%?/g, (m) => (m.endsWith("%") ? `${r.value}%` : `${r.value}`));
+            condText = r.templateLabel.replace(/X%?/g, (m) => (m.endsWith("%") ? `${r.value}%` : `${r.value}`));
+          } else {
+            condText = r.templateLabel;
           }
-          return r.templateLabel;
+        } else {
+          const unit = r.category === "price" ? "元" : r.category === "pct" ? "%" : "張";
+          const compMap = {
+            gte: ">=", lte: "<=", eq: "=", gt: ">",
+            pct_gte: "漲幅>=", pct_lte: "漲幅<="
+          };
+          condText = `${compMap[r.comparator] || r.comparator}${r.value}${unit}`;
         }
-        const unit = r.category === "price" ? "元" : r.category === "pct" ? "%" : "張";
-        const compMap = {
-          gte: ">=", lte: "<=", eq: "=", gt: ">",
-          pct_gte: "漲幅>=", pct_lte: "漲幅<="
-        };
-        return `${compMap[r.comparator] || r.comparator}${r.value}${unit}`;
+        return `[${symName}] ${condText}`;
       }
 
       function matchCustomRules(rt, incoming, deltaLots, side) {
         const rulesForSym = state.customRules.filter(
-          (r) => r.enabled && (r.scope === "__ALL__" || r.scope === rt.symbol)
+          (r) => r.enabled && getRuleTargetSymbol(r) === rt.symbol
         );
         if (!rulesForSym.length) return "";
 
         let matchedBadge = "";
+        let anyRuleAutoDisabled = false;
         const pct =
           incoming.price !== null && incoming.prevClose !== null && incoming.prevClose !== 0
             ? ((incoming.price - incoming.prevClose) / incoming.prevClose) * 100
@@ -2025,12 +2041,10 @@
             }
 
             if (hit) {
-              const key = `${r.id}:${nowTimeStr()}:${curP}:${deltaLots}`;
-              if (rt.ruleCooldowns[r.id] !== key) {
-                rt.ruleCooldowns[r.id] = key;
-                recordAlertLog(rt.symbol, rt.name, r.templateLabel || "條件警示", detail);
-                matchedBadge = r.templateLabel || "條件警示";
-              }
+              r.enabled = false;
+              anyRuleAutoDisabled = true;
+              recordAlertLog(rt.symbol, rt.name, r.templateLabel || "條件警示", `${detail}（已自動暫停防重複）`);
+              matchedBadge = r.templateLabel || "條件警示";
             }
             continue;
           }
@@ -2078,19 +2092,18 @@
           }
 
           if (hit) {
-            const key = r.category === "price" || r.category === "pct"
-              ? `${r.id}:${target}:${incoming.price}`
-              : `${r.id}:${nowTimeStr()}:${deltaLots}:${incoming.volumeLots}`;
-            if (rt.ruleCooldowns[r.id] !== key) {
-              rt.ruleCooldowns[r.id] = key;
-              const catMeta = CATEGORY_OPTIONS[r.category];
-              const notePart = r.note ? ` [${r.note}]` : "";
-              recordAlertLog(rt.symbol, rt.name, catMeta ? catMeta.label : "自訂通知", detail + notePart);
-              matchedBadge = catMeta ? catMeta.label : "條件警示";
-            }
-          } else if (r.category === "price" || r.category === "pct") {
-            delete rt.ruleCooldowns[r.id];
+            r.enabled = false;
+            anyRuleAutoDisabled = true;
+            const catMeta = CATEGORY_OPTIONS[r.category];
+            const notePart = r.note ? ` [${r.note}]` : "";
+            recordAlertLog(rt.symbol, rt.name, catMeta ? catMeta.label : "自訂通知", `${detail}${notePart}（已自動暫停防重複）`);
+            matchedBadge = catMeta ? catMeta.label : "條件警示";
           }
+        }
+
+        if (anyRuleAutoDisabled) {
+          saveState();
+          renderCustomRules();
         }
 
         return matchedBadge;
@@ -2166,79 +2179,13 @@
         }
       }
 
-      let allTwUniverse = [...DEFAULT_WATCHLIST];
-      let allTwUniverseLoaded = false;
-      let allTwScanCursor = 0;
-
-      async function ensureAllTwUniverse() {
-        if (allTwUniverseLoaded && allTwUniverse.length > 50) return allTwUniverse;
-        allTwUniverseLoaded = true;
-        const found = new Set([...DEFAULT_WATCHLIST, state.currentSymbol, ...state.watchlist]);
-
-        const endpoints = [
-          "https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
-          "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"
-        ];
-        for (const ep of endpoints) {
-          try {
-            const raw = await fetchWithTimeout(ep, 4500);
-            const arr = JSON.parse(raw);
-            if (Array.isArray(arr)) {
-              for (const row of arr) {
-                const code = String(row["公司代號"] || row["Code"] || "").trim();
-                if (/^[1-9]\d{3}$/.test(code)) {
-                  found.add(code);
-                }
-              }
-            }
-          } catch (e) {}
-        }
-
-        const fallbackPool = [
-          "1101","1102","1216","1301","1303","1326","1402","1503","1504","1513","1519","1605","1722","1802",
-          "2002","2006","2014","2027","2049","2105","2201","2204","2207","2301","2303","2308","2313","2317",
-          "2323","2324","2327","2330","2337","2344","2345","2353","2356","2357","2360","2363","2368","2371",
-          "2376","2377","2379","2382","2383","2385","2392","2395","2404","2408","2409","2412","2421","2436",
-          "2449","2454","2474","2480","2481","2489","2498","2504","2542","2603","2606","2609","2610","2615",
-          "2618","2633","2634","2637","2646","2707","2723","2727","2801","2809","2812","2823","2834","2880",
-          "2881","2882","2883","2884","2885","2886","2887","2890","2891","2892","2912","2915","3006","3008",
-          "3017","3023","3034","3035","3037","3044","3045","3056","3131","3189","3231","3293","3324","3376",
-          "3406","3443","3450","3481","3529","3532","3533","3583","3653","3661","3665","3680","3702","3706",
-          "3711","3714","4763","4904","4915","4919","4938","4958","4966","4968","4979","5269","5274","5347",
-          "5425","5483","5522","5871","5880","6121","6139","6147","6176","6213","6214","6223","6239","6269",
-          "6271","6274","6285","6409","6415","6446","6472","6488","6505","6515","6531","6669","6757","6770",
-          "6781","6805","6806","6919","8021","8046","8069","8112","8150","8210","8299","8358","8454","9904",
-          "9910","9914","9921","9938","9945"
-        ];
-        fallbackPool.forEach((c) => found.add(c));
-        allTwUniverse = Array.from(found);
-        return allTwUniverse;
-      }
-
-      function getNextAllTwBatch(prioritySyms, batchSize = 35) {
-        const priSet = new Set(prioritySyms);
-        const pool = allTwUniverse.filter((s) => !priSet.has(s));
-        if (!pool.length) return [];
-        const start = allTwScanCursor % pool.length;
-        const batch = [];
-        for (let i = 0; i < Math.min(batchSize, pool.length); i++) {
-          batch.push(pool[(start + i) % pool.length]);
-        }
-        allTwScanCursor = (start + batch.length) % pool.length;
-        return batch;
-      }
-
       async function pollCycle() {
         const statusEl = document.getElementById("connStatus");
         const diagEl = document.getElementById("diagBox");
-        const priorityTargets = Array.from(new Set([state.currentSymbol, ...state.watchlist])).filter(Boolean);
-        const hasActiveRules = state.customRules.some((r) => r.enabled);
-        let extraMarketTargets = [];
-        if (hasActiveRules) {
-          await ensureAllTwUniverse();
-          extraMarketTargets = getNextAllTwBatch(priorityTargets, 35);
-        }
-        const targets = Array.from(new Set([...priorityTargets, ...extraMarketTargets])).filter(Boolean);
+        const ruleTargetSymbols = state.customRules
+          .filter((r) => r.enabled)
+          .map((r) => getRuleTargetSymbol(r));
+        const targets = Array.from(new Set([state.currentSymbol, ...state.watchlist, ...ruleTargetSymbols])).filter(Boolean);
 
         if (!targets.length) return;
 
@@ -2879,7 +2826,6 @@
 
         ctx.save();
 
-        // 若為 K 線且有選中 K 棒，畫出該 K 棒最高與最低的水平虛線與刻度
         if (mode === "kline" && targetIdx >= 0 && pointsOrRows[targetIdx]) {
           const candle = pointsOrRows[targetIdx];
           const span = (maxVal - minVal) || 1;
@@ -3342,9 +3288,10 @@
           btn.addEventListener("click", () => {
             const tpl = XQ_CONDITION_TEMPLATES.find((x) => x.id === btn.dataset.tpl);
             if (!tpl) return;
+            const targetSym = state.currentSymbol;
             if (tpl.needsX) {
               xqPendingTemplate = tpl;
-              const rt = ensureRuntime(state.currentSymbol);
+              const rt = ensureRuntime(targetSym);
               document.getElementById("xqParamTitle").textContent = `${rt.name} ${rt.symbol} · ${tpl.label}`;
               document.getElementById("xqParamLabel").textContent = tpl.unit ? `輸入數值（${tpl.unit}）` : "輸入目標數值";
               const inp = document.getElementById("xqParamInput");
@@ -3354,7 +3301,8 @@
             } else {
               xqDraftRules.push({
                 id: `rule_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                scope: "__ALL__",
+                symbol: targetSym,
+                scope: targetSym,
                 category: tpl.cat,
                 comparator: tpl.op,
                 op: tpl.op,
@@ -3446,6 +3394,7 @@
               target.enabled = !target.enabled;
               saveState();
               renderCustomRules();
+              updateLiveMonitorBanner();
             }
           });
         });
@@ -3455,6 +3404,7 @@
             state.customRules = state.customRules.filter((x) => x.id !== btn.dataset.id);
             saveState();
             renderCustomRules();
+            updateLiveMonitorBanner();
           });
         });
       }
@@ -3664,7 +3614,7 @@
         });
 
         document.getElementById("xqCloudMonitorBtn").addEventListener("click", () => {
-          showToast("本機即時監控運作中", "瀏覽器每秒自動比對價格/量能/型態條件，觸發立即通知");
+          showToast("個股即時監控運作中", "僅針對設定之個股代號比對，觸發一次後自動暫停防重複");
         });
 
         document.getElementById("xqOpenAddCondBtn").addEventListener("click", () => {
@@ -3692,7 +3642,8 @@
           }
           saveState();
           closeXqEditor();
-          showToast("條件已儲存", `目前標的 ${state.currentSymbol} 監控已更新`);
+          updateLiveMonitorBanner();
+          showToast("條件已儲存", `已設定標的 ${state.currentSymbol} 監控條件`);
         });
 
         document.querySelectorAll(".xq-side-tab").forEach((btn) => {
@@ -3727,9 +3678,11 @@
             document.getElementById("xqParamInput").focus();
             return;
           }
+          const targetSym = state.currentSymbol;
           xqDraftRules.push({
             id: `rule_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            scope: "__ALL__",
+            symbol: targetSym,
+            scope: targetSym,
             category: xqPendingTemplate.cat,
             comparator: xqPendingTemplate.op,
             op: xqPendingTemplate.op,
